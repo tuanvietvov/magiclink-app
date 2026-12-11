@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Bảo hành · Magic Link{% endblock %}
+{% block content %}
+<h1>Bảo hành thiết bị</h1>
+{% if due %}<div class="flash err">{{ due }} ca đến hạn kiểm tra/cập nhật (hệ thống nhắc lúc 08:30 mỗi ngày).</div>{% endif %}
+{% if can_work %}<form method="post" action="/warranty/new" class="card"><b>Tiếp nhận thiết bị bảo hành</b>
+  <div class="row">
+    <div><label>Order Code</label><input name="sku"></div><div><label>Tên thiết bị</label><input name="device_name"></div>
+    <div><label>Số Serial (S/N)</label><input name="serial"></div>
+    <div><label>Khách hàng</label><select name="customer_id"><option value="0">—</option>{% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div></div>
+  <div class="row"><div><label>Mô tả lỗi</label><input name="issue" style="min-width:280px"></div>
+    <div><label>Ngày tiếp nhận</label><input name="start_date" type="date"></div><div><label>Lịch hẹn kiểm tra</label><input name="next_check_date" type="date"></div>
+    <div><label>Kỹ thuật phụ trách</label><select name="tech_id"><option value="0">Tôi</option>{% for t in techs %}<option value="{{ t.id }}">{{ t.full_name or t.username }}</option>{% endfor %}</select></div><button>Thêm</button></div></form>
+<form method="post" action="/warranty/upload" enctype="multipart/form-data" class="row"><div><label>Hoặc tải danh sách Excel</label><input type="file" name="file" accept=".xlsx,.xlsm" required></div><button class="sec">Tải lên</button> <a href="/warranty/template">File mẫu</a></form>{% endif %}
+<form method="get" class="row"><div><label>Trạng thái</label><select name="status"><option value="">Tất cả</option>{% for s in statuses %}<option {{ 'selected' if s==status }}>{{ s }}</option>{% endfor %}</select></div>
+  <div><label>Tìm</label><input name="q" value="{{ q }}" placeholder="mã, tên, serial, khách"></div><button class="sec">Lọc</button></form>
+<div class="card table-wrap"><table>
+  <tr><th>#</th><th>Thiết bị</th><th>S/N</th><th>Khách hàng</th><th>Lỗi</th><th>Từ ngày</th><th>Lịch hẹn</th><th>Trạng thái</th><th>Kỹ thuật</th></tr>
+  {% for r in rows %}<tr><td><a href="/warranty/{{ r.id }}">{{ r.id }}</a></td><td>{{ r.sku }}<br><span class="muted">{{ r.device_name }}</span></td><td>{{ r.serial }}</td><td>{{ r.customer or '' }}</td>
+    <td>{{ r.issue }}</td><td>{{ r.start_date }}</td><td>{{ r.next_check_date or '–' }}</td><td><span class="badge {{ 'ok' if r.status==statuses[-1] else 'warn' }}">{{ r.status }}</span></td><td>{{ r.tech or '' }}</td></tr>
+  {% else %}<tr><td colspan="9" class="muted">Chưa có ca bảo hành.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

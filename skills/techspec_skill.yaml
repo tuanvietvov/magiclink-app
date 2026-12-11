@@ -1,0 +1,7 @@
+# Skill Profile Magic Link. Sửa trên trang Cài đặt > Skill (có lưu phiên bản) hoặc sửa tay rồi tải lại trang.
+allowed_hosts:
+- blackmagicdesign.com
+page_templates:
+- https://www.blackmagicdesign.com/products/{family}/techspecs
+max_pdf_mb: 40
+timeout_seconds: 20

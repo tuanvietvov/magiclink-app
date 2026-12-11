@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+{% if p.status=='Đang sinh' %}<meta http-equiv="refresh" content="4">{% endif %}
+<p>{% if camp %}<a href="/marketing/campaign/{{ camp.id }}">← {{ camp.title }}</a>{% else %}<a href="/marketing">← Marketing</a>{% endif %}
+  <span class="muted"> · {{ kinds.get(src.kind, 'Giới thiệu sản phẩm') }}</span></p>
+<h1>Bài #{{ p.id }} <span class="badge {{ 'ok' if p.status=='Đã duyệt' else ('warn' if p.status in ('Chờ duyệt','Đang sinh') else 'bad') }}">{{ p.status }}</span></h1>
+<div class="cols">
+  <div class="card">
+    <b>Bài đăng (có thể chỉnh sửa)</b>
+    {% if p.status=='Đang sinh' %}<p class="muted">Đang sinh bài bằng AI, vui lòng chờ…</p>
+    {% else %}
+    {% for w in src.warnings %}<p class="flag">{{ w }}</p>{% endfor %}
+    <form method="post" action="/marketing/post/{{ p.id }}/save"><textarea name="content" style="min-height:420px">{{ p.content }}</textarea>
+      <p><button class="sec">Lưu chỉnh sửa</button></p></form>
+    <form method="post" action="/marketing/post/{{ p.id }}/decide" class="row">
+      <button name="decision" value="approve" class="ok">Duyệt</button><button name="decision" value="reject" class="sec">Từ chối</button></form>
+    <div class="row" style="margin-top:10px">
+      <form method="post" action="/marketing/post/{{ p.id }}/regenerate"><button class="sec">Sinh lại</button></form>
+      {% if p.status=='Đã duyệt' %}<a class="btn" href="/marketing/post/{{ p.id }}/export">Xuất TXT</a>{% endif %}</div>
+    {% endif %}
+  </div>
+  <div class="card"><b>Dữ liệu nguồn để đối chiếu</b>
+    {% for s in src.products %}<div style="margin:10px 0"><b>{{ s.sku or '' }} {{ s.name }}</b> <span class="muted">{{ s.line or '' }}</span>
+      <ul>{% for x in s.specs_vi %}<li>{{ x }}</li>{% endfor %}</ul>{% if s.retail_usd %}<div class="muted">Giá bán lẻ tham chiếu: {{ s.retail_usd|vnd }}</div>{% endif %}</div>
+    {% else %}<p class="muted">Không có sản phẩm nào được gắn.</p>{% endfor %}
+    {% if src.note %}<p class="muted">Ghi chú thêm: {{ src.note }}</p>{% endif %}
+    {% if src.campaign_text %}<details><summary class="muted">Trích kế hoạch</summary><pre style="white-space:pre-wrap;font:inherit">{{ src.campaign_text }}</pre></details>{% endif %}
+  </div>
+</div>
+{% endblock %}

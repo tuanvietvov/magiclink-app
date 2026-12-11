@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/marketing">← Marketing</a></p>
+<h1>{{ c.title }}</h1>
+<div class="cols">
+  <div class="card"><b>Nội dung kế hoạch</b><pre style="white-space:pre-wrap;font:inherit;max-height:480px;overflow:auto">{{ c.content }}</pre></div>
+  {% with action='/marketing/campaign/' ~ c.id ~ '/generate', title='Sản phẩm đưa vào bài (đã đánh dấu sẵn những sản phẩm được nhắc trong kế hoạch)' %}{% include "_post_form.html" %}{% endwith %}
+</div>
+{% endblock %}

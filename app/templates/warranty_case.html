@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Bảo hành #{{ c.id }} · Magic Link{% endblock %}
+{% block content %}
+<p><a href="/warranty">← Bảo hành</a></p>
+<h1>Bảo hành #{{ c.id }} — {{ c.device_name or c.sku }} <span class="badge {{ 'ok' if c.status==statuses[-1] else 'warn' }}">{{ c.status }}</span></h1>
+<p>Order Code: {{ c.sku }} · S/N: {{ c.serial or '–' }} · Khách hàng: {{ c.customer or '–' }} · Kỹ thuật: {{ c.tech or '–' }}<br>
+  Lỗi: {{ c.issue or '–' }} · Bắt đầu bảo hành: {{ c.start_date }} · Lịch hẹn: {{ c.next_check_date or 'chưa đặt' }}</p>
+{% if can_work %}<div class="cols"><form method="post" action="/warranty/{{ c.id }}/status" class="card"><b>Cập nhật trạng thái</b>
+  <div class="row"><div><select name="status">{% for s in statuses %}<option {{ 'selected' if s==c.status }}>{{ s }}</option>{% endfor %}</select></div>
+  <div><input name="note" placeholder="Ghi chú"></div><button>Lưu</button></div></form>
+<form method="post" action="/warranty/{{ c.id }}/schedule" class="card"><b>Lịch hẹn nhắc</b>
+  <div class="row"><div><input type="date" name="next_check_date" value="{{ c.next_check_date or '' }}"></div><div><input name="note" placeholder="Ghi chú lịch hẹn"></div><button>Lưu</button></div>
+  <p class="muted">Để trống để bỏ lịch hẹn (hệ thống nhắc định kỳ khi lâu chưa cập nhật).</p></form></div>{% endif %}
+<h2>Lịch sử xử lý</h2>
+<div class="card table-wrap"><table>{% for e in events %}<tr><td>{{ e.at|vn }}</td><td>{{ e.status }}</td><td>{{ e.note }}</td><td class="muted">{{ e.full_name or 'hệ thống' }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

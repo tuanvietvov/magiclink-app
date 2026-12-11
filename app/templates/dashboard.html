@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Tổng quan</h1>
+<div class="stats">
+  <a class="stat" href="/catalog"><b>{{ n_products }}</b>sản phẩm trong kho</a>
+  {% if user.role in ('admin','director') %}<a class="stat" href="/ingest"><b>{{ n_review }}</b>tài liệu chờ duyệt</a>{% endif %}
+  {% if user.role in ('admin','director','sales') %}<a class="stat" href="/customers"><b>{{ n_customers }}</b>khách hàng</a>
+  <a class="stat" href="/quotes"><b>{{ n_quotes }}</b>báo giá</a>{% endif %}
+  {% if user.role in ('admin','director') %}<a class="stat" href="/quotes?status=Chờ giám đốc duyệt"><b>{{ n_pending }}</b>báo giá chờ duyệt</a>{% endif %}
+</div>
+<h2>Tỷ giá USD/VND</h2>
+<div class="card">{{ fx|money }} <span class="muted">· {{ fx_note }}</span></div>
+{% endblock %}

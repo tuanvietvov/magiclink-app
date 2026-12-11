@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Báo giá mới</h1>
+<form method="post" class="card" style="max-width:640px">
+  <p class="muted">Báo giá bắt buộc gắn khách hàng và dự án.</p>
+  <label>Khách hàng</label>
+  <select name="customer_id" id="cust" required onchange="filt()">{% for c in customers %}<option value="{{ c.id }}" {{ 'selected' if c.id==customer_id }}>{{ c.name }} ({{ c.type }})</option>{% endfor %}</select>
+  <label>Dự án</label>
+  <select name="project_id" id="proj" required>{% for p in projects %}<option value="{{ p.id }}" data-c="{{ p.customer_id }}">{{ p.name }}</option>{% endfor %}</select>
+  <p><button>Tạo báo giá</button></p>
+</form>
+<script>
+function filt(){var c=document.getElementById('cust').value,p=document.getElementById('proj'),first=null;
+ for(var o of p.options){var ok=o.dataset.c==c;o.hidden=!ok;o.disabled=!ok;if(ok&&!first)first=o}
+ p.value=first?first.value:''}
+filt();
+</script>
+{% endblock %}

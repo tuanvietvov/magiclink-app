@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Thông báo · Magic Link{% endblock %}
+{% block content %}
+<h1>Thông báo</h1>
+<form method="post" action="/notifications/read"><button class="sec">Đánh dấu đã đọc tất cả</button></form>
+<div class="card table-wrap"><table>
+  {% for n in rows %}<tr style="{{ '' if not n.is_read else 'opacity:.6' }}"><td>{{ n.created_at|vn }}</td>
+    <td>{% if n.link %}<a href="{{ n.link }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}<br><span class="muted">{{ n.body }}</span></td></tr>
+  {% else %}<tr><td class="muted">Chưa có thông báo.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

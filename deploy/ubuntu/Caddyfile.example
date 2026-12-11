@@ -1,0 +1,11 @@
+# HTTPS cho nguoi dung vao bang ten mien (tuy chon). Cai Caddy: https://caddyserver.com/docs/install#debian-ubuntu-raspbian
+# Sau do: sudo cp Caddyfile.example /etc/caddy/Caddyfile  (sua ten mien)  &&  sudo systemctl reload caddy
+# Trong /opt/magiclink-ai/config.toml dat:  host = "127.0.0.1"  va  https_only = true , roi restart dich vu magiclink.
+# Dung UFW mo cong 80/443 neu may chu nhan ket noi tu ngoai; hoac dung Cloudflare Tunnel thi khong can mo cong nao.
+ai.example.vn {
+    encode gzip
+    request_body {
+        max_size 60MB
+    }
+    reverse_proxy 127.0.0.1:8765
+}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ cá nhân · Magic Link{% endblock %}
+{% block content %}
+<h1>Hồ sơ cá nhân</h1>
+<div class="cols">
+  <form method="post" action="/profile" class="card">
+    <b>Thông tin cơ bản</b>
+    <p class="muted">Tên đăng nhập: <b>{{ user.username }}</b> · Vai trò: {{ roles[user.role] }}</p>
+    <label>Họ tên *</label><input name="full_name" required maxlength="100" value="{{ form.full_name or '' }}" style="width:100%">
+    <label>Chức vụ</label><input name="position" maxlength="100" value="{{ form.position or '' }}" style="width:100%">
+    <div class="row">
+      <div><label>Ngày sinh</label><input name="birth_date" type="date" max="{{ today }}" value="{{ form.birth_date or '' }}"></div>
+      <div><label>Số điện thoại</label><input name="phone" type="tel" maxlength="20" value="{{ form.phone or '' }}"></div>
+    </div>
+    <label>Email</label><input name="email" type="email" maxlength="120" value="{{ form.email or '' }}" style="width:100%">
+    <p><button>Lưu hồ sơ</button></p>
+  </form>
+  <form method="post" action="/password" class="card">
+    <b>Đổi mật khẩu</b>
+    {% if user.must_change %}<p class="flag">Bạn đang dùng mật khẩu tạm hoặc mặc định, hãy đổi ngay.</p>{% endif %}
+    <input type="hidden" name="back" value="profile">
+    <label>Mật khẩu hiện tại</label><input name="old" type="password" required autocomplete="current-password" style="width:100%">
+    <label>Mật khẩu mới (tối thiểu 6 ký tự)</label><input name="new" type="password" required minlength="6" autocomplete="new-password" style="width:100%">
+    <label>Nhập lại mật khẩu mới</label><input name="confirm" type="password" required minlength="6" autocomplete="new-password" style="width:100%">
+    <p><button>Đổi mật khẩu</button></p>
+  </form>
+</div>
+{% endblock %}

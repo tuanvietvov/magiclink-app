@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Skill (YAML) · Magic Link{% endblock %}
+{% block content %}
+<h1>Skill Profiles (YAML)</h1>
+<p class="muted">Quy tắc ánh xạ cột, xuất file, tên miền Tech Specs... nằm trong <code>skills/*.yaml</code>, sửa không cần đổi mã nguồn. File lỗi cú pháp sẽ bị từ chối; mỗi lần lưu giữ lại phiên bản cũ. <code>email_routing_rules</code> chưa được dùng (bộ lọc Gmail 4 lớp triển khai sau khi cài trên máy khách).</p>
+<p>{% for n in names %}<a class="btn {{ '' if n==skill else 'sec' }}" href="/skills?name={{ n }}">{{ n }}</a> {% endfor %}</p>
+<form method="post" action="/skills/{{ skill }}" class="card">
+  <textarea name="text" rows="22" style="width:100%;font-family:monospace" {{ '' if can_edit else 'readonly' }}>{{ text }}</textarea>
+  {% if can_edit %}<p><button>Lưu {{ skill }}.yaml</button></p>{% else %}<p class="muted">Chỉ Admin được sửa; Giám đốc xem/duyệt.</p>{% endif %}</form>
+{% if can_edit and versions %}<form method="post" action="/skills/{{ skill }}/restore" class="row">
+  <div><label>Khôi phục phiên bản cũ</label><select name="version">{% for v in versions %}<option>{{ v }}</option>{% endfor %}</select></div><button class="sec">Khôi phục</button></form>{% endif %}
+{% endblock %}

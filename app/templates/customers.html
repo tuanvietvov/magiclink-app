@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Khách hàng · Magic Link{% endblock %}
+{% block content %}
+<h1>Khách hàng</h1>
+<form method="get" class="row card"><div><label>Tìm</label><input name="q" value="{{ q }}"></div>
+  <div><label>Trạng thái</label><select name="show">
+    <option value="active" {{ 'selected' if show=='active' }}>Đang theo dõi</option>
+    <option value="inactive" {{ 'selected' if show=='inactive' }}>Ngưng theo dõi</option>
+    <option value="all" {{ 'selected' if show=='all' }}>Tất cả</option></select></div>
+  <button>Tìm</button>
+  <a class="btn sec" href="/customers/new">+ Khách hàng mới</a></form>
+<div class="card table-wrap"><table>
+  <tr><th>Tên</th><th>Loại</th><th>Lĩnh vực</th><th>Liên hệ</th><th>Điện thoại</th><th>Phụ trách</th></tr>
+  {% for c in rows %}<tr style="{{ 'opacity:.55' if c.is_active==0 }}"><td><a href="/customers/{{ c.id }}">{{ c.name }}</a>{% if c.is_active==0 %} <span class="badge bad">Ngưng</span>{% endif %}</td><td>{{ c.type }}</td><td class="muted">{{ c.industry or '' }}</td><td>{{ c.contact or '' }}</td><td>{{ c.phone or '' }}</td><td class="muted">{{ c.owner or '' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">Không có khách hàng.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Nhật ký hệ thống · Magic Link{% endblock %}
+{% block content %}
+<h1>Nhật ký hệ thống (Audit Log)</h1>
+<p class="muted">Ghi lại ai đăng nhập, từ IP nào, xem giá, xuất báo giá, sửa dữ liệu. Chỉ ghi thêm, không sửa/xóa được. <a href="/snapshots">Snapshot &amp; Rollback</a> · <a href="/skills">Skill (YAML)</a></p>
+<form method="get" class="row">
+  <div><label>Hành động</label><select name="action"><option value="">Tất cả</option>{% for k,v in actions.items() %}<option value="{{ k }}" {{ 'selected' if k==action }}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label>Tài khoản</label><input name="username" value="{{ username }}"></div><button class="sec">Lọc</button></form>
+<div class="card table-wrap"><table>
+  <tr><th>Thời điểm (UTC)</th><th>Tài khoản</th><th>IP</th><th>Hành động</th><th>Đối tượng</th><th>Chi tiết</th></tr>
+  {% for r in rows %}<tr><td>{{ r.at|vn }}</td><td>{{ r.username or '–' }}</td><td>{{ r.ip }}</td><td>{{ actions.get(r.action, r.action) }}</td><td>{{ r.target }}</td><td class="muted">{{ r.detail }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">Chưa có bản ghi.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

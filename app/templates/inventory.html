@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Tồn kho · Magic Link{% endblock %}
+{% block content %}
+<h1>Tồn kho</h1>
+<div class="cols"><div>
+{% if can_edit %}<form method="post" action="/inventory/upload" enctype="multipart/form-data" class="card"><b>Nhập file Excel</b>
+  <div class="row"><div><label>Loại</label><select name="kind">{% for k,v in kinds.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+  <div><label>Tệp .xlsx</label><input type="file" name="file" accept=".xlsx,.xlsm" required></div><button>Xem trước</button></div>
+  <p class="muted">Mẫu: <a href="/inventory/template/sales">bán hàng ngày</a> · <a href="/inventory/template/opening">tồn đầu</a>. Khớp theo SKU/tên đúng; dòng không khớp bị loại, không đoán gần đúng. Có bước xem trước và xác nhận trước khi trừ tồn.</p></form>{% endif %}
+<div class="card"><b>Xuất file &amp; báo cáo</b>
+  <p class="muted">Sau mỗi lần cập nhật, file tồn kho mới nhất được ghi đè vào: <code>{{ export_dir }}</code><br>
+  Email báo cáo 08:00 sáng Thứ Hai gửi tới: {{ recipients|join(', ') or 'chưa cấu hình (Cài đặt)' }}</p>
+  <a class="btn" href="/inventory/export">Tải file tồn kho</a></div>
+</div><div>
+<div class="card table-wrap"><b>Các lần nhập gần đây</b><table>
+  {% for i in imports %}<tr><td><a href="/inventory/import/{{ i.id }}">#{{ i.id }}</a></td><td>{{ kinds.get(i.kind, i.kind) }}</td><td>{{ i.filename }}</td>
+    <td><span class="badge {{ 'ok' if i.status=='applied' else 'warn' if i.status=='preview' else '' }}">{{ {'preview':'Chờ xác nhận','applied':'Đã áp dụng','undone':'Đã hoàn tác'}.get(i.status, i.status) }}</span></td><td class="muted">{{ i.source }} · {{ i.created_at|vn }}</td></tr>
+  {% else %}<tr><td class="muted">Chưa có.</td></tr>{% endfor %}</table></div></div></div>
+<h2>Tồn kho hiện tại</h2>
+<form method="get" class="row"><div><input name="q" value="{{ q }}" placeholder="Lọc theo mã hoặc tên (không cần dấu)"></div><button class="sec">Lọc</button></form>
+<div class="card table-wrap"><table>
+  <tr><th>SKU</th><th>Sản phẩm</th><th class="num">Tồn</th><th>Cập nhật</th></tr>
+  {% for r in rows %}<tr><td>{{ r.sku }}</td><td>{{ r.name }}</td><td class="num" style="{{ 'color:#c0392b;font-weight:bold' if r.qty < 0 }}">{{ r.qty }}</td><td class="muted">{{ r.updated_at|vn }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">Chưa có dữ liệu tồn kho. Nhập file “Tồn đầu” trước.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

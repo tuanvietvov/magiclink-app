@@ -1,0 +1,67 @@
+# Cấu hình Magic Link Demo. Sửa rồi khởi động lại ứng dụng.
+
+[server]
+host = "0.0.0.0"
+port = 8765
+
+[ai]
+ollama_url = "http://localhost:11434"
+chat_model = "qwen2.5:7b"        # model có sẵn trong Ollama dùng chung (I:\VOV_AI); qwen3:8b chưa được tải về đó
+embed_model = "bge-m3"
+embed_url = "http://127.0.0.1:11435"   # Ollama riêng của Magic Link (scripts/start_embed_ollama.ps1), mô hình lưu trong models/
+timeout_seconds = 600
+
+[pricing]
+vat_default = 10                  # % VAT mặc định (8-10%), sửa được từng sản phẩm
+discount_approval_threshold = 17  # chiết khấu > ngưỡng này cần giám đốc duyệt
+default_usd_vnd = 25500           # dùng khi chưa lấy được tỷ giá
+
+# Loại khách -> trường giá sử dụng (dealer | retail | project)
+[pricing.customer_type_price]
+"Đại lý" = "dealer"
+"Dự án" = "project"
+"Bán lẻ" = "retail"
+
+[quote]
+prefix = "BG"
+number_format = "magiclink"       # "magiclink": <STT>-<MM>-<YYYY>-<TênKH>-MagicLink (reset mỗi tháng) | "legacy": BG-<ngày>-<nnn>
+pdf_engine = "reportlab"          # "libreoffice": kết xuất PDF từ file Excel mẫu nếu máy có LibreOffice
+company_name = "CÔNG TY (cập nhật tên công ty)"
+company_address = ""
+company_phone = ""
+validity_days = 7
+# --- Nội dung cố định theo mẫu "Bao Gia BMD MAGIC LINK.xlsx" ---
+issuer_name = "CÔNG TY CỔ PHẦN MAGIC LINK"
+intro = "Công ty MAGIC LINK., JSC Trân trọng gửi tới Quý khách hàng báo giá như sau:"
+default_brand = "Blackmagic Design"
+origin = "Indonesia"
+bank_account = "6885566888"
+bank_name = "TMCP Sài Gòn-Hà Nội (SHB) – Trung Tâm Kinh Doanh"
+closing = "Rất mong nhận được phúc đáp từ Quý Công ty!"
+terms = [
+  "Hàng mới 100%, Nguyên đai nguyên kiện theo tiêu chuẩn của Nhà sản xuất.",
+  "Thời hạn bảo hành 12 tháng theo tiêu chuẩn của Nhà sản xuất.",
+  "Thời gian giao hàng 2-4 tuần kể từ khi ký hợp đồng.",
+  "Thanh toán bằng tiền mặt hoặc chuyển khoản. Thanh toán ngay 50% giá trị khi ký Hợp đồng.",
+  "Thanh toán nốt 50% giá trị còn lại ngay sau khi có thông báo giao hàng.",
+]
+
+[marketing]
+tone = "kỹ thuật, chính xác, ngắn gọn, không dùng biểu tượng cảm xúc"
+
+# Form bài đăng theo fanpage facebook.com/magiclinkjsc. Khối cuối bài do hệ thống chèn, AI không được viết.
+[marketing.facebook]
+cta = "👉 Liên hệ đại lý uỷ quyền của chúng tôi để đặt hàng ngay!"
+separator = "------------------"
+page_title = "MAGIC LINK JSC - NHÀ PHÂN PHỐI UỶ QUYỀN BLACKMAGIC DESIGN"
+address = "Tầng 1, Nhà B, Khu VP Phương Đông, Số 278 Tôn Đức Thắng, P. Ô Chợ Dừa, TP. Hà Nội."
+phone = "(+84) 916 555 166"
+base_hashtags = ["BlackmagicDesign", "MagicLink"]
+max_names = 3
+
+[scheduler]
+enabled = true                    # quét thư mục giám sát, sao lưu 02:00, email tồn kho 08:00 thứ Hai, nhắc bảo hành 08:30
+
+[backup]
+keep = 14                         # số bản sao lưu giữ lại
+copy_to = ""                      # thư mục/ổ dự phòng để chép thêm mỗi bản sao lưu (để trống = không chép)

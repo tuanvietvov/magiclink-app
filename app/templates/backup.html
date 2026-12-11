@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sao lưu · Magic Link{% endblock %}
+{% block content %}
+<h1>Sao lưu mã hóa &amp; lịch tự động</h1>
+<div class="cols"><div>
+<div class="card"><b>Sao lưu mã hóa (AES-256-GCM)</b>
+  <p class="muted">Tự động lúc 02:00 hằng ngày: CSDL, skills/, tệp nạp vào, tệp xuất. Khóa giải mã nằm ở <code>{{ key_file }}</code> — hãy chép khóa này ra nơi an toàn, mất khóa là không giải mã được. Khôi phục: <code>python -m scripts.restore_backup &lt;file&gt; &lt;thư mục đích&gt;</code></p>
+  <form method="post" action="/backup/run"><button>Sao lưu ngay</button></form>
+  <table style="margin-top:10px">{% for n,mb in files %}<tr><td>{{ n }}</td><td class="num">{{ mb }} MB</td><td><a href="/backup/download/{{ n }}">Tải</a></td></tr>{% else %}<tr><td class="muted">Chưa có bản sao lưu.</td></tr>{% endfor %}</table></div>
+<div class="card"><b>Thư mục giám sát</b>
+  <p class="muted">Thả file vào <code>data/inbox/pricing</code>, <code>sales</code>, <code>warranty</code>; hệ thống quét mỗi phút.</p>
+  <form method="post" action="/backup/scan-inbox"><button class="sec">Quét ngay</button></form>
+  <table style="margin-top:10px">{% for f in inbox_recent %}<tr><td>{{ f.channel }}</td><td>{{ f.filename }}</td><td class="muted">{{ f.result }}</td></tr>{% else %}<tr><td class="muted">Chưa xử lý file nào.</td></tr>{% endfor %}</table></div>
+</div><div>
+<div class="card"><b>Công việc tự động (bộ lập lịch)</b>
+  <p class="muted">Quét thư mục mỗi phút · Sao lưu 02:00 · Email tồn kho 08:00 thứ Hai · Nhắc bảo hành 08:30.</p>
+  <table>{% for j in jobs %}<tr><td>{{ j.name }}</td><td>{{ j.last_at or '–' }}</td><td class="muted">{{ j.message }}</td></tr>{% else %}<tr><td class="muted">Chưa chạy lần nào.</td></tr>{% endfor %}</table></div>
+</div></div>
+{% endblock %}

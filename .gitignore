@@ -1,0 +1,24 @@
+# môi trường và bộ nhớ đệm
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# dữ liệu chạy thật, khóa và bản sao lưu (có thông tin khách hàng, giá đại lý, khóa mã hóa)
+data/
+backups/
+backup.key
+*.mlbak
+*.key
+
+# mô hình AI (hàng GB, tải bằng start_demo.bat / scripts)
+models/
+
+# bảng giá gốc của hãng/công ty (tài liệu nội bộ)
+*.pdf
+*.xlsx
+*.docx
+~$*
+~WRL*.tmp
+.claude/
+graphify-out/

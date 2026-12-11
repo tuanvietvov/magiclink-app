@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Sửa khách hàng' if c else 'Khách hàng mới' }} · Magic Link{% endblock %}
+{% block content %}
+{% set v = f or c %}
+<h1>{{ 'Hồ sơ khách hàng' if c else 'Khách hàng mới' }}</h1>
+{% if warn %}<p class="flag">{{ warn }}</p>{% endif %}
+<form method="post" class="cols" style="align-items:flex-start">
+  <div class="card">
+    <b>Thông tin công ty</b>
+    <label>Tên khách hàng / công ty *</label><input name="name" required maxlength="200" value="{{ v.name if v and v.name else '' }}" style="width:100%">
+    <label>Loại khách (quyết định mức giá báo giá)</label>
+    <select name="type">{% for t in types %}<option {{ 'selected' if v and v.type==t }}>{{ t }}</option>{% endfor %}</select>
+    <div class="row">
+      <div><label>Mã số thuế</label><input name="tax_code" value="{{ v.tax_code if v and v.tax_code else '' }}"></div>
+      <div><label>Lĩnh vực</label><input name="industry" placeholder="vd Truyền hình, Sự kiện" value="{{ v.industry if v and v.industry else '' }}"></div>
+    </div>
+    <div class="row">
+      <div><label>Website</label><input name="website" value="{{ v.website if v and v.website else '' }}"></div>
+      <div><label>Nguồn khách</label><input name="source" placeholder="vd Giới thiệu, Triển lãm" value="{{ v.source if v and v.source else '' }}"></div>
+    </div>
+    <label>Địa chỉ</label><input name="address" value="{{ v.address if v and v.address else '' }}" style="width:100%">
+  </div>
+  <div class="card">
+    <b>Người liên hệ</b>
+    <div class="row">
+      <div><label>Họ tên</label><input name="contact" value="{{ v.contact if v and v.contact else '' }}"></div>
+      <div><label>Chức vụ</label><input name="contact_position" value="{{ v.contact_position if v and v.contact_position else '' }}"></div>
+    </div>
+    <div class="row">
+      <div><label>Điện thoại</label><input name="phone" value="{{ v.phone if v and v.phone else '' }}"></div>
+      <div><label>Email</label><input name="email" type="email" value="{{ v.email if v and v.email else '' }}"></div>
+    </div>
+    {% if c and can_assign %}
+    <label>Người phụ trách</label>
+    <select name="owner_id">{% for o in owners %}<option value="{{ o.id }}" {{ 'selected' if c.owner_id==o.id }}>{{ o.full_name or o.username }}</option>{% endfor %}</select>
+    {% endif %}
+    <label>Ghi chú</label><textarea name="notes" rows="4" style="width:100%">{{ v.notes if v and v.notes else '' }}</textarea>
+    {% if warn %}<label style="color:inherit;font-size:15px"><input type="checkbox" name="force" value="1"> Vẫn lưu</label>{% endif %}
+    <p><button>Lưu</button> <a class="btn sec" href="{{ '/customers/' ~ c.id if c else '/customers' }}">Huỷ</a></p>
+  </div>
+</form>
+{% endblock %}

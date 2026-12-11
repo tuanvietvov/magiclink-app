@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Snapshot & Rollback · Magic Link{% endblock %}
+{% block content %}
+<h1>Snapshot &amp; Rollback</h1>
+<p class="muted">Hệ thống tự chụp bản sao trước khi duyệt bảng giá, nhập lịch sử mua hàng, nhập tồn kho. Khôi phục chỉ ghi đè đúng nhóm dữ liệu đó (báo giá, tài khoản không bị ảnh hưởng) và tự chụp thêm một bản “trước khi khôi phục”.</p>
+<form method="post" action="/snapshots/take" class="row">
+  <div><label>Chụp thủ công</label><select name="kind">{% for k,v in kinds.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div><button class="sec">Chụp ngay</button></form>
+<div class="card table-wrap"><table>
+  <tr><th>#</th><th>Nhóm dữ liệu</th><th>Nội dung / lý do</th><th>Người thực hiện</th><th>Lúc (UTC)</th><th></th></tr>
+  {% for s in snaps %}<tr><td>{{ s.id }}</td><td>{{ kinds.get(s.kind, s.kind) }}</td><td>{{ s.label }}</td><td>{{ s.username or 'hệ thống' }}</td><td>{{ s.created_at|vn }}</td>
+    <td><form method="post" action="/snapshots/{{ s.id }}/rollback" onsubmit="return confirm('Khôi phục {{ kinds.get(s.kind, s.kind) }} về snapshot #{{ s.id }}? Dữ liệu hiện tại của nhóm này sẽ bị thay thế (có tạo bản sao trước khi khôi phục).')"><button>Khôi phục</button></form></td></tr>
+  {% else %}<tr><td colspan="6" class="muted">Chưa có snapshot.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

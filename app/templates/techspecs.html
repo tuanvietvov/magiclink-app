@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Tech Specs · Magic Link{% endblock %}
+{% block content %}
+<h1>Tài liệu kỹ thuật (Tech Specs)</h1>
+<p class="muted">PDF tiếng Anh gốc của hãng, tải từ blackmagicdesign.com và lưu cục bộ. Bộ Tech Specs theo dự án được đóng gói từ trang chi tiết báo giá (nút “Tổng hợp Tech Specs”).</p>
+{% if can_manage %}<div class="cols">
+<form method="post" action="/techspecs/upload" enctype="multipart/form-data" class="card"><b>Tải PDF thủ công (khi hệ thống không tự tìm được)</b>
+  <div class="row"><div><label>Order Code</label><input name="sku" required></div><div><label>PDF</label><input type="file" name="file" accept=".pdf" required></div><button>Lưu</button></div></form>
+<form method="post" action="/techspecs/url" class="card"><b>Ghi nhớ đường dẫn PDF (chỉ blackmagicdesign.com)</b>
+  <div class="row"><div><label>Order Code</label><input name="sku" required></div><div><label>URL</label><input name="url" style="min-width:280px"></div><button class="sec">Lưu</button></div></form></div>{% endif %}
+<form method="get" class="row"><div><input name="q" value="{{ q }}" placeholder="Lọc theo mã"></div><button class="sec">Lọc</button></form>
+<div class="card table-wrap"><table>
+  {% for f in cached %}<tr><td>{{ f.sku }}</td><td class="num">{{ f.kb }} KB</td><td><a href="/techspecs/file/{{ f.sku }}">Tải PDF</a></td></tr>
+  {% else %}<tr><td class="muted">Kho PDF cục bộ còn trống.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

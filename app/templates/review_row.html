@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/review/{{ s.document_id }}">← Quay lại duyệt</a></p>
+<h1>Sửa dòng #{{ s.id }}</h1>
+<form method="post" class="card" style="max-width:720px">
+  <label>Mã sản phẩm</label><input name="sku" value="{{ s.sku or '' }}">
+  <label>Tên</label><input name="name" value="{{ s.name or '' }}" style="width:100%">
+  <label>Tên tiếng Việt</label><input name="name_vi" value="{{ s.name_vi or '' }}" style="width:100%">
+  <label>Dòng sản phẩm</label><input name="line" value="{{ s.line or '' }}">
+  <div class="row">
+    <div><label>Giá đại lý (USD)</label><input name="price_dealer" value="{{ s.price_dealer if s.price_dealer is not none else '' }}"></div>
+    <div><label>Giá bán lẻ (USD)</label><input name="price_retail" value="{{ s.price_retail if s.price_retail is not none else '' }}"></div>
+    <div><label>Giá dự án (USD)</label><input name="price_project" value="{{ s.price_project if s.price_project is not none else '' }}"></div>
+  </div>
+  <label>Tóm tắt spec (mỗi dòng một gạch)</label><textarea name="summary_vi">{{ s.summary_vi or '' }}</textarea>
+  <p><button>Lưu</button></p>
+</form>
+{% endblock %}

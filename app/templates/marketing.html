@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Marketing · Magic Link{% endblock %}
+{% block content %}
+{% if active %}<meta http-equiv="refresh" content="5">{% endif %}
+<h1>Marketing — bài Facebook</h1>
+<form method="post" action="/marketing/upload" enctype="multipart/form-data" class="card row">
+  <div><label>Nạp kế hoạch chiến dịch (PDF, Word, Excel, TXT)</label><input type="file" name="files" multiple required></div>
+  <button>Tải lên</button>
+</form>
+{% for d in pending_docs %}<div class="flash {{ 'err' if d.status=='error' }}">{{ d.filename }}: {{ d.message or d.status }}</div>{% endfor %}
+{% set found = none %}
+{% with action='/marketing/products/generate' %}{% include "_post_form.html" %}{% endwith %}
+<h2>Chiến dịch</h2>
+<div class="card table-wrap"><table>
+  {% for c in camps %}<tr><td><a href="/marketing/campaign/{{ c.id }}">{{ c.title }}</a></td><td class="muted">{{ c.created_at|vn }}</td><td>{{ c.n_posts }} bài</td></tr>
+  {% else %}<tr><td class="muted">Chưa có kế hoạch nào.</td></tr>{% endfor %}
+</table></div>
+<h2>Bài đã sinh</h2>
+<div class="card table-wrap"><table>
+  {% for p in posts %}<tr><td><a href="/marketing/post/{{ p.id }}">Bài #{{ p.id }}</a> · {{ p.title or 'Bài tạo trực tiếp cho sản phẩm' }}</td>
+    <td><span class="badge {{ 'ok' if p.status=='Đã duyệt' else ('warn' if p.status in ('Chờ duyệt','Đang sinh') else 'bad') }}">{{ p.status }}</span></td></tr>
+  {% else %}<tr><td class="muted">Chưa có bài.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

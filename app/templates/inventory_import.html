@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Nhập tồn kho #{{ imp.id }} · Magic Link{% endblock %}
+{% block content %}
+<p><a href="/inventory">← Tồn kho</a></p>
+<h1>Nhập tồn kho #{{ imp.id }} — {{ kinds.get(imp.kind, imp.kind) }}</h1>
+<p>Tệp: {{ imp.filename }} · Nguồn: {{ imp.source }} · Trạng thái: <b>{{ {'preview':'Chờ xác nhận','applied':'Đã áp dụng','undone':'Đã hoàn tác'}.get(imp.status, imp.status) }}</b><br>
+  Hợp lệ: {{ imp.n_ok }} · Lỗi/không khớp: {{ imp.n_bad }}</p>
+{% if can_edit %}<div class="row">
+  {% if imp.status=='preview' %}<form method="post" action="/inventory/import/{{ imp.id }}/confirm"><button {{ 'disabled' if not imp.n_ok }}>Xác nhận cập nhật tồn kho</button></form>{% endif %}
+  {% if imp.status=='applied' %}<form method="post" action="/inventory/import/{{ imp.id }}/undo" onsubmit="return confirm('Hoàn tác lần nhập này?')"><button class="sec">Hoàn tác</button></form>{% endif %}</div>{% endif %}
+<div class="card table-wrap"><table>
+  <tr><th>Dòng</th><th>SKU</th><th>Tên</th><th class="num">SL</th><th>Ngày</th><th>Kết quả</th></tr>
+  {% for r in rows %}<tr><td>{{ r.row }}</td><td>{{ r.sku }}</td><td>{{ r.name }}</td><td class="num">{{ r.qty if r.qty is not none else '' }}</td><td>{{ r.date or '' }}</td>
+    <td>{% if r.error %}<span class="flag">{{ r.error }}</span>{% elif r.warn %}<span class="badge warn">{{ r.warn }}</span>{% else %}<span class="badge ok">Khớp</span>{% endif %}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

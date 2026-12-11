@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Duyệt · {{ doc.filename }}{% endblock %}
+{% block content %}
+<p><a href="/ingest">← Nạp dữ liệu</a></p>
+<h1>Duyệt: {{ doc.filename }}</h1>
+<p><a class="btn sec" href="/updates?doc={{ doc.id }}">Xem sản phẩm đã cập nhật từ tài liệu này</a></p>
+<p class="muted">{{ doc.message }}. Dòng đỏ = giá/mã không khớp nguyên văn trong tài liệu nguồn, cần kiểm tra trước khi duyệt.</p>
+<form method="post" action="/review/{{ doc.id }}/apply">
+<div class="row" style="margin-bottom:12px">
+  <button name="action" value="approve" class="ok">Duyệt các dòng đã chọn</button>
+  <button name="action" value="approve_all">Duyệt cả lô</button>
+  <button name="action" value="reject" class="sec">Từ chối dòng đã chọn</button>
+  <label style="margin:0"><input type="checkbox" onclick="document.querySelectorAll('.pick').forEach(c=>c.checked=this.checked)"> chọn tất cả</label>
+</div>
+<div class="card table-wrap">
+<table>
+  <tr><th></th><th>Mã / Tên</th><th>Dòng</th><th class="num">Giá đại lý</th><th class="num">Giá bán lẻ</th><th class="num">Giá dự án</th><th>Tóm tắt spec (VI)</th><th>Trạng thái</th><th></th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{% if r.status=='pending' %}<input class="pick" type="checkbox" name="ids" value="{{ r.id }}">{% endif %}</td>
+    <td><b>{{ r.sku or '—' }}</b><br>{{ r.name }}{% if r.name_vi %}<br><span class="muted">{{ r.name_vi }}</span>{% endif %}
+      {% if r.image %}<br><img src="/media/{{ r.image }}" style="height:46px;background:#fff;border-radius:4px;margin-top:4px">{% endif %}
+      {% for f in r.flags %}<div class="flag">⚑ {{ f }}</div>{% endfor %}</td>
+    <td>{{ r.line or '' }}</td>
+    {% for f in ('price_dealer','price_retail','price_project') %}
+    <td class="num">{% if r.diff.get(f) %}<span class="old">{{ r.diff[f][0]|vnd }}</span><br><span class="new">{{ r.diff[f][1]|vnd }}</span>{% else %}{{ r[f]|vnd }}{% endif %}</td>
+    {% endfor %}
+    <td style="min-width:240px">{% if r.diff.get('summary_vi') %}<span class="new">(cập nhật)</span> {% endif %}{{ (r.summary_vi or '')|replace('\n','<br>')|safe }}</td>
+    <td>{% if r.status!='pending' %}<span class="badge {{ 'ok' if r.status=='approved' else 'bad' }}">{{ 'Đã duyệt' if r.status=='approved' else 'Từ chối' }}</span>
+        {% elif r.change_type=='new' %}<span class="badge warn">Mới</span>
+        {% elif r.change_type=='changed' %}<span class="badge warn">Thay đổi</span>
+        {% else %}<span class="badge">Không đổi</span>{% endif %}</td>
+    <td>{% if r.status=='pending' %}<a href="/review/row/{{ r.id }}">Sửa</a>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+</form>
+{% if missing %}
+<h2>Sản phẩm không còn trong tài liệu này</h2>
+<form method="post" action="/review/{{ doc.id }}/discontinue" class="card">
+  <p class="muted">Các sản phẩm cùng dòng đang có trong kho nhưng không xuất hiện trong tài liệu. Chọn những sản phẩm đã ngừng sản xuất.</p>
+  {% for p in missing %}<label style="color:inherit;font-size:15px"><input type="checkbox" name="pids" value="{{ p.id }}"> {{ p.sku }} — {{ p.name }}</label>{% endfor %}
+  <p><button class="sec">Đánh dấu ngừng sản xuất</button></p>
+</form>
+{% endif %}
+{% endblock %}

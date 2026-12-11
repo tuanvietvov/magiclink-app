@@ -1,0 +1,135 @@
+/* Phong cách theo trang blackmagicdesign.com: thanh trên #262626, thanh phụ #f2f4f4,
+   nền #fafafa, chữ #333, nhấn cam #ed790b. Dùng phông hệ thống thay cho phông Adobe (có bản quyền). */
+:root{--bg:#fafafa;--panel:#fff;--panel2:#f2f4f4;--line:#dcdfe0;--text:#333;--muted:#7a7f82;--accent:#ed790b;--dark:#262626;
+--ok:#2e9e4f;--warn:#c96a00;--bad:#d6382b;--link:#1f86d1}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+/* Trang gốc dùng Sofia Pro (tiêu đề/menu) + Gibson (nội dung), là phông trả phí của Adobe.
+   Thay bằng Montserrat (hình học, rất gần Sofia Pro) + Open Sans (nhân văn, gần Gibson); cả hai có tiếng Việt. */
+:root{--font-head:"Montserrat","Sofia Pro",Helvetica,"Segoe UI",Arial,sans-serif;--font-body:"Open Sans","Canada Type Gibson",Helvetica,"Segoe UI",Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--font-body)}
+h1,h2,h3,header.top .brand,header.top nav a,.tile .nm,.stat b,th,label,.btn,button,.badge,.subbar .who a{font-family:var(--font-head)}
+input,select,textarea{font-family:var(--font-body)}
+a{color:var(--link);text-decoration:none}a:hover{color:var(--accent)}
+/* thanh trên */
+header.top{background:var(--dark);height:84px;display:flex;align-items:center;gap:34px;padding:0 5%;position:sticky;top:0;z-index:20}
+header.top .brand{background:#fff;border-radius:4px;padding:6px 14px;display:flex;align-items:center;flex:none}
+header.top .brand img{height:44px;width:auto;display:block}
+header.top .brand b{font-weight:600}
+header.top .brand i{width:14px;height:14px;border-radius:50%;background:var(--accent);display:inline-block}
+header.top nav{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none;padding:8px 6px}
+header.top nav::-webkit-scrollbar{display:none}
+header.top nav a{position:relative;color:#fff;font-size:16px;font-weight:600;letter-spacing:.2px;padding:18px 10px;border-radius:6px;white-space:nowrap;
+  transition:transform .2s ease,background-color .2s ease,color .2s ease}
+header.top nav a::after{content:"";position:absolute;left:10px;right:10px;bottom:10px;height:3px;border-radius:2px;background:var(--accent);
+  transform:scaleX(0);transition:transform .25s ease}
+header.top nav a.on{color:#fff;font-weight:700}
+header.top nav a.on::after{transform:scaleX(1)}
+@media(hover:hover){
+ header.top nav a:hover{transform:scale(1.12);color:var(--accent);background:rgba(255,255,255,.08)}
+ header.top nav a:hover::after{transform:scaleX(1)}
+}
+@media(prefers-reduced-motion:reduce){header.top nav a,header.top nav a::after{transition:none}}  /* vẫn phóng to khi rê chuột, chỉ bỏ chuyển động mượt */
+/* thanh phụ */
+.subbar{background:var(--panel2);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid var(--line);font-size:13px}
+.subbar .crumb{color:#555}.subbar .crumb a{color:#555}.subbar .crumb a:hover{color:var(--accent)}
+.subbar .who{color:#555;display:flex;gap:14px;align-items:center}.subbar .who a{color:var(--link);font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:34px 24px 60px}
+h1{font-size:34px;line-height:1.2;margin:0 0 22px;font-weight:500;letter-spacing:-.6px;color:#222}
+h1:after{content:"";display:block;width:56px;height:4px;background:var(--accent);margin-top:12px}
+h2{font-size:24px;margin:34px 0 14px;font-weight:600;color:#222;letter-spacing:-.2px}
+code{background:var(--panel2);padding:1px 6px;border-radius:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px;margin-bottom:20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;display:block;color:var(--text);transition:box-shadow .15s,transform .15s}
+.tile:hover{box-shadow:0 10px 26px rgba(0,0,0,.14);transform:translateY(-2px);color:var(--text)}
+.tile .img{aspect-ratio:4/3;background:#fff center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:13px;border-bottom:1px solid var(--line)}
+.tile .img.none{background:var(--panel2)}
+.tile .body{padding:16px 18px 18px}.tile .sku{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.tile .nm{font-weight:600;font-size:17px;margin:4px 0 8px;color:#222}
+.tile .price{font-size:15px;font-weight:600;margin-top:10px;color:#222}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:#555;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:var(--panel2)}
+tr:hover td{background:#fcfcfc}
+td.num,th.num{text-align:right;white-space:nowrap}
+input,select,textarea{background:#fff;color:var(--text);border:1px solid #c7cbcd;border-radius:3px;padding:9px 11px;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(237,121,11,.35);border-color:var(--accent)}
+textarea{width:100%;min-height:140px}input[type=checkbox]{width:auto;accent-color:var(--accent)}
+label{display:block;color:#555;font-size:12px;font-weight:600;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.3px}
+.btn,button{background:var(--accent);color:#fff;border:0;border-radius:3px;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer;display:inline-block}
+.btn.sec,button.sec{background:var(--dark)}
+.btn.ok,button.ok{background:var(--ok)}
+.btn:hover,button:hover{filter:brightness(1.12);color:#fff}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--panel2);border:1px solid var(--line);color:#555}
+.badge.ok{color:var(--ok);border-color:var(--ok);background:#effaf2}.badge.warn{color:var(--warn);border-color:var(--accent);background:#fff6ec}
+.badge.bad{color:var(--bad);border-color:var(--bad);background:#fdf0ee}
+.flag{color:var(--bad);font-size:12px}.muted{color:var(--muted)}
+.flash{padding:12px 16px;border-radius:3px;margin-bottom:14px;background:#effaf2;border-left:4px solid var(--ok)}
+.flash.err{background:#fdf0ee;border-left-color:var(--bad)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.stats{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.stat{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:4px;padding:18px;color:var(--muted);display:block}
+.stat b{font-size:34px;display:block;color:#222;font-weight:600}.stat:hover{box-shadow:0 8px 22px rgba(0,0,0,.12);color:var(--muted)}
+.hero{display:grid;grid-template-columns:minmax(260px,1fr) 1.2fr;gap:36px}
+.hero img{width:100%;background:#fff;border:1px solid var(--line);border-radius:4px}
+.old{color:var(--muted);text-decoration:line-through}.new{color:var(--ok);font-weight:600}
+.table-wrap{overflow-x:auto}
+pre{background:var(--panel2);padding:12px;border-radius:3px}
+@media(max-width:800px){
+ header.top{height:64px;gap:18px;padding:0 14px}header.top .brand{padding:4px 10px}header.top .brand img{height:34px}header.top nav{gap:6px;padding:4px 2px}header.top nav a{padding:16px 9px;font-size:15px}header.top nav a::after{left:9px;right:9px;bottom:8px}
+ .subbar{padding:0 14px}.subbar .crumb{display:none}.subbar .who{margin-left:auto}
+ main{padding:22px 14px 40px}h1{font-size:27px}.cols,.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.tile .body{padding:10px 12px}.tile .nm{font-size:15px}}
+
+/* ===== Kho sản phẩm: giao diện theo magiclink.vn (phông Mulish, nền trắng, nâu #b15d37, giá đỏ #bc1406) ===== */
+.shop{--brown:#b15d37;--brown-d:#8f4524;--red:#bc1406;font-family:"Mulish","Muli",var(--font-body);color:#222;
+  display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:28px;align-items:start}
+.shop *{font-family:inherit}
+.shop a{color:var(--brown)}.shop a:hover{color:var(--brown-d)}
+.shop-banner{height:130px;border-radius:2px;margin-bottom:18px;display:flex;align-items:center;padding:0 34px;color:#fff;
+  background:linear-gradient(110deg,#1a1d23 0%,#2a2f3a 55%,#4a3326 100%)}
+.shop-banner span{font-size:34px;font-weight:800;letter-spacing:-.3px}
+.shop-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.shop-filters{display:flex;gap:8px;flex-wrap:wrap}.shop-filters select{padding:7px 10px;font-size:13px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:18px}
+.pcard{display:block;border:1px solid #e6e6e6;border-radius:3px;background:#fff;text-align:center;padding:14px 12px 16px;color:#222!important;transition:box-shadow .15s}
+.pcard:hover{box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.pimg{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:10px}
+.pimg img{max-width:100%;max-height:100%;object-fit:contain}.pimg span{color:#aaa;font-size:13px}
+.ptag{position:absolute;top:0;left:0;background:var(--brown);color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:2px}
+.ptag.off{background:#777}
+.pname{font-weight:700;font-size:15px;line-height:1.3;height:40px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pprice{color:var(--red);font-weight:700;font-size:14px;margin-top:8px}
+.shop-side{position:sticky;top:104px}
+.shop-search{display:flex;border:1px solid #d9b9a8;margin-bottom:16px;background:#fff}
+.shop-search input{flex:1;border:0;padding:10px 12px;min-width:0;font-size:13px;outline:0}
+.shop-search button{background:#fff;color:var(--brown);border:0;padding:0 12px;font-size:20px;font-weight:400}
+.shop-cats{list-style:disc;margin:0 0 16px;padding:14px 18px 14px 34px;border:1px solid #e6e6e6;background:#fff;font-size:13.5px;line-height:1.35}
+.shop-cats li{margin:7px 0}.shop-cats a{color:#222}.shop-cats a:hover,.shop-cats a.on{color:var(--brown);font-weight:700}
+.shop-crumb{list-style:disc;display:flex;flex-wrap:wrap;gap:4px 30px;padding:0 0 0 18px;margin:0 0 20px;font-size:13px}
+.pager{display:flex;gap:6px;list-style:none;padding:0;margin:26px 0 0;justify-content:center;flex-wrap:wrap}
+.pager li a,.pager li.gap{display:block;min-width:36px;text-align:center;padding:7px 10px;border:1px solid #e0e0e0;color:#333!important}
+.pager li.gap{border:0}.pager li.on a{background:var(--brown);border-color:var(--brown);color:#fff!important}
+.pd{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.pd-main{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border:1px solid #eee;background:#fff}
+.pd-main img{max-width:100%;max-height:100%;object-fit:contain}
+.pd-thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pd-thumbs button{width:62px;height:62px;padding:3px;background:#fff;border:1px solid #ddd;border-radius:2px}
+.pd-thumbs button.on{border-color:var(--brown);border-width:2px}.pd-thumbs img{max-width:100%;max-height:100%;object-fit:contain}
+.pd-title{font-size:25px;font-weight:700;margin:0 0 6px;letter-spacing:0}.pd-title:after{display:none}
+.pd-meta{font-size:13px;color:#777;margin:8px 0 14px}.pd-short{line-height:1.6;border-top:1px solid #eee;border-bottom:1px solid #eee;padding:12px 0}
+.pd-price{color:var(--red);font-size:26px;font-weight:700;margin:14px 0}.pd-price small{color:#666;font-size:13px;font-weight:400}
+.pd-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px}
+.pd-prices div{background:#f7f3f0;padding:8px 12px;border-radius:2px}.pd-prices span{display:block;font-size:11px;color:#777;text-transform:uppercase}.pd-prices b{font-size:16px}
+.pd-cats ul{list-style:disc;padding-left:24px;font-size:13px;margin:12px 0}
+.pd-edit{background:#f7f3f0;padding:10px 14px;border-radius:2px}.pd-edit button{background:var(--brown)}
+.pd-tabs{margin-top:34px}.tabs{display:flex;gap:22px;border-bottom:1px solid #e6e6e6}
+.tabs button{background:none;color:#777;padding:10px 0;border-radius:0;font-size:16px;font-weight:700;border-bottom:3px solid transparent}
+.tabs button.on{color:#222;border-bottom-color:var(--brown)}.tabs button:hover{filter:none;color:var(--brown)}
+.tabpane{display:none;border:1px solid #eee;border-top:0;padding:22px;line-height:1.7;overflow-x:auto}.tabpane.on{display:block}
+.tabpane img{max-width:100%;height:auto}.tabpane h3{font-size:20px;margin:18px 0 8px}.tabpane h4{font-size:17px}
+.tabpane table{border:1px solid #e6e6e6}.tabpane td,.tabpane th{border:1px solid #e6e6e6}.tabpane th{text-transform:none;font-size:14px;background:#f7f3f0}
+.shop .btn,.shop-search button{background:var(--brown)}.shop .badge{font-family:inherit}
+.shop .pd-thumbs button{background:#fff}.shop .tabs button{background:none}
+@media(max-width:900px){.shop{grid-template-columns:1fr}.shop-side{position:static;order:-1}.pd{grid-template-columns:1fr}
+ .shop-banner{height:90px}.shop-banner span{font-size:24px}.shop-grid{grid-template-columns:repeat(2,1fr);gap:10px}}

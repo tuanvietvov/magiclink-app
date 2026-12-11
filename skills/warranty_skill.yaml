@@ -1,0 +1,38 @@
+# Skill Profile Magic Link. Sửa trên trang Cài đặt > Skill (có lưu phiên bản) hoặc sửa tay rồi tải lại trang.
+statuses:
+- Mới tiếp nhận
+- Đang kiểm tra
+- Gửi hãng
+- Hoàn tất / Trả thiết bị
+remind_every_days: 7
+columns:
+  sku:
+  - sku
+  - order code
+  - ma sp
+  - ma hang
+  - model
+  name:
+  - ten
+  - name
+  - thiet bi
+  - san pham
+  serial:
+  - serial
+  - s n
+  - sn
+  - so seri
+  customer:
+  - khach hang
+  - customer
+  - don vi
+  issue:
+  - loi
+  - tinh trang
+  - mo ta
+  - issue
+  - van de
+  date:
+  - ngay
+  - date
+  - tiep nhan

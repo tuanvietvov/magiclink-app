@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Báo giá · Magic Link{% endblock %}
+{% block content %}
+<h1>Báo giá</h1>
+<div class="row" style="margin-bottom:12px"><a class="btn" href="/quotes/new">+ Báo giá mới</a>
+  <a class="btn sec" href="/quotes">Tất cả</a><a class="btn sec" href="/quotes?status=Chờ giám đốc duyệt">Chờ giám đốc duyệt</a></div>
+<div class="card table-wrap"><table>
+  <tr><th>Số</th><th>Khách hàng</th><th>Dự án</th><th>Trạng thái</th><th class="num">Chiết khấu</th><th class="num">Tổng (VNĐ)</th></tr>
+  {% for r in rows %}<tr><td><a href="/quotes/{{ r.id }}">{{ r.number }}</a></td><td>{{ r.customer }}</td><td>{{ r.project }}</td>
+    <td><span class="badge {{ 'warn' if r.status=='Chờ giám đốc duyệt' else ('ok' if r.status=='Đã duyệt' else '') }}">{{ r.status }}</span></td>
+    <td class="num">{{ r.discount_pct|money(1) }}%</td><td class="num">{{ totals[r.id]|money }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">Chưa có báo giá.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Nạp dữ liệu · Magic Link{% endblock %}
+{% block content %}
+{% if active %}<meta http-equiv="refresh" content="5">{% endif %}
+<h1>Nạp dữ liệu</h1>
+<div class="card">
+  <form method="post" action="/ingest/upload" enctype="multipart/form-data" class="row">
+    <div><label>Tệp (PDF, Excel, Word, TXT)</label><input type="file" name="files" multiple required></div>
+    <div><label>Loại tài liệu</label>
+      <select name="doc_type">{% for k,v in doc_types.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <button>Tải lên &amp; xử lý</button>
+  </form>
+  <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+    <form method="post" action="/ingest/gmail" class="row">
+      <button class="sec" {{ 'disabled' if gmail_running or not gmail_ok }}>{{ 'Đang kiểm tra email…' if gmail_running else 'Cập nhật từ email' }}</button>
+      <span class="muted">
+        {% if gmail_ok %}Hộp thư: {{ gmail.user }} · người gửi: {{ gmail.senders|join(', ') }}
+        {% else %}Chưa cấu hình Gmail (admin vào mục <a href="/settings">Cài đặt</a>).{% endif %}
+      </span>
+    </form>
+    <p class="muted" style="margin:6px 0 0">Lần gần nhất: {{ gmail_last }}. Chỉ chạy khi bấm nút; tệp nhận về vào hàng đợi và chờ duyệt như tệp upload tay, tệp trùng sẽ bị bỏ qua.</p>
+  </div>
+  <p class="muted">Tệp được xử lý tuần tự ở nền (khoảng vài phút cho file 20 trang). Trang tự làm mới khi còn tài liệu đang chạy.</p>
+</div>
+<div class="card table-wrap">
+<table>
+  <tr><th>#</th><th>Tệp</th><th>Loại</th><th>Nguồn</th><th>Trạng thái</th><th>Ghi chú</th><th></th></tr>
+  {% for d in docs %}
+  <tr>
+    <td>{{ d.id }}</td><td>{{ d.filename }}</td><td>{{ doc_types.get(d.doc_type, d.doc_type) }}</td><td>{{ d.source }}</td>
+    <td>{% if d.status=='review' %}<span class="badge warn">Chờ duyệt ({{ d.pending }})</span>
+        {% elif d.status=='done' %}<span class="badge ok">Hoàn tất</span>
+        {% elif d.status=='error' %}<span class="badge bad">Lỗi</span>
+        {% elif d.status=='processing' %}<span class="badge warn">Đang xử lý</span>
+        {% else %}<span class="badge">Xếp hàng</span>{% endif %}</td>
+    <td class="muted">{{ d.message }}</td>
+    <td>{% if d.status in ('review','done') and d.doc_type!='marketing' %}<a class="btn sec" href="/review/{{ d.id }}">Xem / duyệt</a>{% endif %}
+        {% if d.status=='error' %}<form method="post" action="/ingest/{{ d.id }}/retry" style="display:inline"><button class="sec">Thử lại</button></form>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted">Chưa có tài liệu nào.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

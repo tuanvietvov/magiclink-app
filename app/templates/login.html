@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập · Magic Link{% endblock %}
+{% block content %}
+<div class="card" style="max-width:380px;margin:60px auto">
+  <img src="/static/logo.png" alt="ML JSC" style="height:64px;display:block;margin:0 0 18px">
+  <form method="post" action="/login">
+    <label>Tên đăng nhập</label><input name="username" autofocus required style="width:100%">
+    <label>Mật khẩu</label><input name="password" type="password" required style="width:100%">
+    <p><button>Đăng nhập</button></p>
+  </form>
+</div>
+{% endblock %}

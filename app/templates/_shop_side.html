@@ -1,0 +1,11 @@
+<aside class="shop-side">
+  <form method="get" action="/catalog" class="shop-search">
+    <input name="q" value="{{ q|default('') }}" placeholder="Tìm sản phẩm (không cần dấu)…"><button aria-label="Tìm">⌕</button>
+  </form>
+  <ul class="shop-cats">
+    <li><a href="/catalog" class="{{ 'on' if not cat|default('') and not status|default('') }}">Tất cả sản phẩm ({{ n_all }})</a></li>
+    {% if n_new %}<li><a href="/catalog?cat=__new__" class="{{ 'on' if cat|default('')=='__new__' }}">Sản phẩm mới ({{ n_new }})</a></li>{% endif %}
+    {% for c in cats %}<li><a href="/catalog?cat={{ c.name|urlencode }}" class="{{ 'on' if cat|default('')==c.name }}">{{ c.name }} ({{ c.count }})</a></li>{% endfor %}
+  </ul>
+  {% if brands %}<ul class="shop-cats shop-brands">{% for b in brands %}<li><a href="/catalog?q={{ b|urlencode }}">{{ b }}</a></li>{% endfor %}</ul>{% endif %}
+</aside>

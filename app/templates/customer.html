@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name }} · Magic Link{% endblock %}
+{% block content %}
+<p><a href="/customers">← Khách hàng</a></p>
+<h1>{{ c.name }} <span class="badge">{{ c.type }}</span>{% if c.is_active==0 %} <span class="badge bad">Ngưng theo dõi</span>{% endif %}</h1>
+<div class="card">
+  {{ c.contact or '' }}{{ (' (' ~ c.contact_position ~ ')') if c.contact_position }} {{ ('· ' ~ c.phone) if c.phone }} {{ ('· ' ~ c.email) if c.email }}<br>
+  <span class="muted">{{ c.address or '' }} {{ ('· MST ' ~ c.tax_code) if c.tax_code }}
+    {{ ('· ' ~ c.industry) if c.industry }} {{ ('· ' ~ c.website) if c.website }} {{ ('· Nguồn: ' ~ c.source) if c.source }}</span>
+  {% if c.notes %}<p>{{ c.notes }}</p>{% endif %}
+  <a class="btn sec" href="/customers/{{ c.id }}/edit">Sửa hồ sơ</a>
+  <a class="btn" href="/quotes/new?customer_id={{ c.id }}">Lập báo giá</a>
+  <form method="post" action="/customers/{{ c.id }}/active" style="display:inline" onsubmit="return confirm('{{ 'Ngưng theo dõi' if c.is_active!=0 else 'Kích hoạt lại' }} khách hàng này?')">
+    <input type="hidden" name="active" value="{{ 0 if c.is_active!=0 else 1 }}">
+    <button class="sec">{{ 'Ngưng theo dõi' if c.is_active!=0 else 'Kích hoạt lại' }}</button></form>
+</div>
+
+<h2>Gợi ý sản phẩm <span class="muted" style="font-size:14px">· {{ converted }} gợi ý đã chuyển thành báo giá</span></h2>
+{% set total = namespace(n=0) %}
+{% for k,label in kinds %}{% set total.n = total.n + sugg[k]|length %}{% endfor %}
+{% if not sup %}<div class="card muted">Nhập sản phẩm đã cung cấp bên dưới để hệ thống đưa ra gợi ý.</div>
+{% elif total.n == 0 %}<div class="card muted">Chưa có gợi ý phù hợp (cần thêm sản phẩm vào kho).</div>{% endif %}
+{% for k,label in kinds %}{% if sugg[k] %}
+<div class="card"><b>{{ label }}</b>
+  <table>{% for s in sugg[k] %}<tr>
+    <td style="width:60px">{% if s.p.image %}<img src="/media/{{ s.p.image }}" style="width:56px;background:#fff;border-radius:4px">{% endif %}</td>
+    <td><a href="/catalog/{{ s.p.id }}">{{ s.p.sku or '' }} {{ s.p.name }}</a><br><span class="muted">{{ s.reason }}</span></td>
+    <td class="num"><form method="post" action="/customers/{{ c.id }}/suggest/{{ s.p.id }}"><input type="hidden" name="kind" value="{{ k }}"><button class="sec">Thêm vào báo giá</button></form></td>
+  </tr>{% endfor %}</table></div>
+{% endif %}{% endfor %}
+
+<div class="cols">
+<div>
+<h2>Dự án</h2>
+<div class="card">
+  {% for p in projects %}<div>• {{ p.name }} <span class="badge">{{ p.status }}</span></div>{% else %}<div class="muted">Chưa có dự án.</div>{% endfor %}
+  <form method="post" action="/customers/{{ c.id }}/project" class="row" style="margin-top:12px">
+    <div><label>Tên dự án</label><input name="name" required></div><button class="sec">Thêm dự án</button></form>
+</div>
+<h2>Báo giá</h2>
+<div class="card">{% for q in quotes %}<div><a href="/quotes/{{ q.id }}">{{ q.number }}</a> <span class="badge">{{ q.status }}</span></div>{% else %}<span class="muted">Chưa có báo giá.</span>{% endfor %}</div>
+</div>
+<div>
+<h2>Sản phẩm đã cung cấp</h2>
+<div class="card">
+  <table>{% for s in sup %}<tr><td>{{ s.sku or '' }} {{ s.name }}</td><td class="num">× {{ s.qty }}</td><td class="muted">{{ s.project or '' }} {{ s.supplied_date or '' }}</td>
+    <td>{% if s.prod_status=='Ngừng sản xuất' %}<span class="badge bad">Ngừng SX</span>{% endif %}</td></tr>
+  {% else %}<tr><td class="muted">Chưa có.</td></tr>{% endfor %}</table>
+  <form method="post" action="/customers/{{ c.id }}/supplied/bulk" style="margin-top:12px" id="bulkform">
+    <b>Thêm nhiều sản phẩm vào dự án</b>
+    <div class="row">
+      <div><label>Dự án</label><select name="project_id"><option value="">— (không gắn dự án)</option>{% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></div>
+      <div><label>Ngày</label><input name="supplied_date" type="date" value="{{ today }}"></div>
+      <div style="flex:1"><label>Lọc sản phẩm</label><input id="bulkq" placeholder="gõ mã hoặc tên để lọc" style="width:100%"></div>
+    </div>
+    <div style="max-height:260px;overflow:auto;border:1px solid #444;border-radius:6px;margin-top:8px" id="bulklist">
+      {% for p in products %}<div class="bulkrow" data-t="{{ ((p.sku or '') ~ ' ' ~ p.name)|lower }}" style="display:flex;gap:8px;align-items:center;padding:4px 8px">
+        <input type="checkbox" name="product_id" value="{{ p.id }}" id="bp{{ p.id }}">
+        <label for="bp{{ p.id }}" style="flex:1;margin:0;color:inherit;font-size:14px">{{ p.sku or '' }} — {{ p.name }}</label>
+        <input name="qty_{{ p.id }}" type="number" min="1" value="1" style="width:64px" title="Số lượng"></div>{% endfor %}
+    </div>
+    <p><span class="muted" id="bulkcount">Đã chọn 0 sản phẩm</span> <button class="sec">Ghi nhận các sản phẩm đã chọn</button></p>
+  </form>
+  <script>
+  (function(){
+    var f=document.getElementById('bulkform'), q=document.getElementById('bulkq'), n=document.getElementById('bulkcount');
+    function count(){ n.textContent='Đã chọn '+f.querySelectorAll('input[type=checkbox]:checked').length+' sản phẩm'; }
+    q.addEventListener('input',function(){
+      var t=q.value.trim().toLowerCase();
+      f.querySelectorAll('.bulkrow').forEach(function(r){ r.style.display = !t || r.dataset.t.indexOf(t)>=0 ? 'flex' : 'none'; });
+    });
+    f.addEventListener('change',count);
+    f.addEventListener('submit',function(e){ if(!f.querySelector('input[type=checkbox]:checked')){ e.preventDefault(); alert('Hãy chọn ít nhất một sản phẩm'); }});
+    q.addEventListener('keydown',function(e){ if(e.key==='Enter') e.preventDefault(); });
+  })();
+  </script>
+</div>
+<h2>Nhập lịch sử mua từ Excel</h2>
+<div class="card">
+  <p class="muted">Tải file .xlsx (cột: SKU, Tên sản phẩm, Số lượng, Ngày mua, Dự án, Ghi chú) một lần để hệ thống học nhu cầu mua của khách. Bạn sẽ xem trước trước khi lưu.
+    <a href="/customers/{{ c.id }}/purchases/template">Tải file mẫu</a></p>
+  <form method="post" action="/customers/{{ c.id }}/purchases/upload" enctype="multipart/form-data" class="row">
+    <div><input type="file" name="file" accept=".xlsx" required></div><button>Tải lên &amp; xem trước</button></form>
+  {% if imports %}<table style="margin-top:12px">
+    {% for i in imports %}<tr><td><a href="/customers/{{ c.id }}/purchases/{{ i.id }}">{{ i.filename }}</a><br><span class="muted">{{ i.created_at|vn }} · {{ i.who or '' }}</span></td>
+      <td>{{ i.n_ok }} dòng</td>
+      <td>{% if i.status=='applied' %}<form method="post" action="/customers/{{ c.id }}/purchases/{{ i.id }}/undo" onsubmit="return confirm('Hoàn tác lần nhập này? Các dòng của lần nhập sẽ bị xoá.')"><button class="sec">Hoàn tác</button></form>
+        {% else %}<span class="badge">Đã hoàn tác</span>{% endif %}</td></tr>{% endfor %}</table>{% endif %}
+</div>
+</div>
+</div>
+<h2>Lịch sử thay đổi hồ sơ</h2>
+<div class="card table-wrap"><table>
+  {% for h in history %}<tr><td class="muted">{{ h.created_at|vn }}</td><td>{{ h.who or h.username or '' }}</td>
+    <td><b>{{ labels.get(h.field, h.field) }}</b>: <span class="muted">{{ h.old_value or '(trống)' }}</span> → {{ h.new_value or '(trống)' }}</td></tr>
+  {% else %}<tr><td class="muted">Chưa có thay đổi nào.</td></tr>{% endfor %}</table></div>
+{% endblock %}

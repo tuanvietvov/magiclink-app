@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Cập nhật gần đây · Magic Link{% endblock %}
+{% block content %}
+<h1>Cập nhật gần đây</h1>
+<p class="muted">Danh sách sản phẩm đã được thêm hoặc thay đổi trong kho (sau khi duyệt tài liệu hoặc đồng bộ từ magiclink.vn).</p>
+<div class="row" style="margin-bottom:14px">
+  <a class="btn {{ '' if not kind else 'sec' }}" href="/updates{{ '?doc=' ~ doc if doc }}">Tất cả ({{ total if not kind else '…' }})</a>
+  {% for k,label in kinds.items() %}<a class="btn {{ '' if kind==k else 'sec' }}" href="/updates?kind={{ k }}{{ '&doc=' ~ doc if doc }}">{{ label }}{% if counts %} ({{ counts[k] }}){% endif %}</a>{% endfor %}
+</div>
+{% if batches %}
+<div class="card"><b>Theo lần cập nhật</b>
+  {% for b in batches %}<div><a href="/updates?{{ 'doc=' ~ b.document_id if b.document_id else 'kind=' }}">{{ b.source }}</a> <span class="muted">· {{ b.n }} sản phẩm · {{ b.at|vn }}</span></div>{% endfor %}
+  {% if doc %}<p><a href="/updates">Bỏ lọc</a></p>{% endif %}</div>
+{% endif %}
+<div class="card table-wrap"><table>
+  <tr><th>Thời gian</th><th>Sản phẩm</th><th>Loại</th><th>Chi tiết thay đổi</th><th>Nguồn</th></tr>
+  {% for r in items %}<tr>
+    <td class="muted" style="white-space:nowrap">{{ r.created_at|vn }}</td>
+    <td><a href="/catalog/{{ r.product_id }}"><b>{{ r.sku or '' }}</b> {{ r.name }}</a></td>
+    <td><span class="badge {{ 'ok' if r.kind=='new' else ('warn' if r.kind=='price' else '') }}">{{ kinds.get(r.kind, r.kind) }}</span></td>
+    <td>{% for label, old, new in r.changes %}<div><span class="muted">{{ label }}:</span> {% if old != '–' %}<span class="old">{{ old }}</span> → {% endif %}<span class="new">{{ new }}</span></div>{% endfor %}</td>
+    <td class="muted">{{ r.source }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">Chưa có cập nhật nào được ghi nhận.</td></tr>{% endfor %}
+</table></div>
+{% if pages > 1 %}<p class="muted">Trang {{ page }}/{{ pages }}
+  {% if page > 1 %}<a href="/updates?page={{ page-1 }}{{ '&kind=' ~ kind if kind }}{{ '&doc=' ~ doc if doc }}">‹ trước</a>{% endif %}
+  {% if page < pages %}<a href="/updates?page={{ page+1 }}{{ '&kind=' ~ kind if kind }}{{ '&doc=' ~ doc if doc }}">sau ›</a>{% endif %}</p>{% endif %}
+{% endblock %}

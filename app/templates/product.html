@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} · Magic Link{% endblock %}
+{% block content %}
+<div class="shop">
+  <div class="shop-main">
+    <ul class="shop-crumb">
+      <li><a href="/catalog">Sản phẩm</a></li>
+      {% for c in pcats %}<li><a href="/catalog?cat={{ c|urlencode }}">{{ c }}</a></li>{% endfor %}
+    </ul>
+    <div class="pd">
+      <div class="pd-gallery">
+        <div class="pd-main">{% if images %}<img id="pdmain" src="/media/{{ images[0] }}" alt="{{ p.name }}">{% else %}<span class="muted">Chưa có ảnh</span>{% endif %}</div>
+        {% if images|length > 1 %}<div class="pd-thumbs">{% for im in images %}<button type="button" class="{{ 'on' if loop.first }}" onclick="pdPick(this,'/media/{{ im }}')"><img src="/media/{{ im }}" alt=""></button>{% endfor %}</div>{% endif %}
+      </div>
+      <div class="pd-info">
+        <h1 class="pd-title">{{ p.name }}</h1>
+        {% if p.name_vi %}<div class="muted">{{ p.name_vi }}</div>{% endif %}
+        <div class="pd-meta">
+          {% if p.brand %}<div>Brand: <a href="/catalog?q={{ p.brand|urlencode }}">{{ p.brand }}</a></div>{% endif %}
+          <div>SKU: <span>{{ p.sku or '—' }}</span></div>
+        </div>
+        {% if p.short_desc %}<p class="pd-short">{{ p.short_desc }}</p>{% endif %}
+        <div class="pd-status"><span class="badge {{ 'bad' if p.prod_status=='Ngừng sản xuất' else ('warn' if p.prod_status=='Mới' else 'ok') }}">{{ p.prod_status }}</span></div>
+        <div class="pd-price">{% if p.price_web_vnd %}{{ p.price_web_vnd|money }} đ <small>/ sản phẩm</small>{% else %}Liên hệ{% endif %}</div>
+        <div class="pd-prices">
+          {% if show_dealer %}<div><span>Giá đại lý</span><b>{{ p.price_dealer|vnd }}</b></div>{% endif %}
+          <div><span>Giá bán lẻ</span><b>{{ p.price_retail|vnd }}</b></div>
+          <div><span>Giá dự án</span><b>{{ p.price_project|vnd }}</b></div>
+          <div><span>VAT</span><b>{{ p.vat|money }}%</b></div>
+        </div>
+        <div class="pd-cats"><ul>{% for c in pcats %}<li><a href="/catalog?cat={{ c|urlencode }}">{{ c }}</a></li>{% endfor %}</ul></div>
+        {% if p.source_url %}<p><a href="{{ p.source_url }}" target="_blank" rel="noopener">Xem trên magiclink.vn ↗</a></p>{% endif %}
+        {% if user.role in ('admin','director') %}
+        <form method="post" action="/catalog/{{ p.id }}/edit" class="row pd-edit">
+          <div><label>Trạng thái sản xuất</label><select name="prod_status">{% for s in statuses %}<option {{ 'selected' if s==p.prod_status }}>{{ s }}</option>{% endfor %}</select></div>
+          <div><label>VAT %</label><input name="vat" value="{{ p.vat }}" size="4"></div><button>Lưu</button>
+        </form>{% endif %}
+      </div>
+    </div>
+    <div class="pd-tabs">
+      <div class="tabs"><button type="button" class="on" onclick="pdTab(this,'tab-detail')">Chi tiết</button>
+        {% if p.spec_html %}<button type="button" onclick="pdTab(this,'tab-spec')">Thông số kỹ thuật</button>{% endif %}
+        {% if specs %}<button type="button" onclick="pdTab(this,'tab-sum')">Tóm tắt</button>{% endif %}
+        <button type="button" onclick="pdTab(this,'tab-hist')">Lịch sử giá</button></div>
+      <div class="tabpane on" id="tab-detail">{% if p.detail_html %}{{ p.detail_html|safe }}{% elif specs %}<ul>{% for s in specs %}<li>{{ s }}</li>{% endfor %}</ul>{% else %}<p class="muted">Chưa có mô tả.</p>{% endif %}</div>
+      {% if p.spec_html %}<div class="tabpane" id="tab-spec">{{ p.spec_html|safe }}</div>{% endif %}
+      {% if specs %}<div class="tabpane" id="tab-sum"><ul>{% for s in specs %}<li>{{ s }}</li>{% endfor %}</ul></div>{% endif %}
+      <div class="tabpane" id="tab-hist"><table>
+        <tr><th>Hiệu lực</th>{% if show_dealer %}<th class="num">Đại lý</th>{% endif %}<th class="num">Bán lẻ</th><th class="num">Dự án</th><th>Ghi nhận</th></tr>
+        {% for h in hist %}<tr><td>{{ h.effective_date or '' }}</td>{% if show_dealer %}<td class="num">{{ h.price_dealer|vnd }}</td>{% endif %}<td class="num">{{ h.price_retail|vnd }}</td><td class="num">{{ h.price_project|vnd }}</td><td class="muted">{{ h.recorded_at|vn }}</td></tr>
+        {% else %}<tr><td colspan="5" class="muted">Chưa có lịch sử giá USD (nạp bảng giá hãng để có).</td></tr>{% endfor %}
+      </table></div>
+    </div>
+  </div>
+  {% include "_shop_side.html" %}
+</div>
+<script>
+function pdPick(b,src){document.getElementById('pdmain').src=src;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function pdTab(b,id){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ document.querySelectorAll('.tabpane').forEach(x=>x.classList.toggle('on',x.id===id))}
+</script>
+{% endblock %}

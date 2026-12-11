@@ -1,0 +1,34 @@
+<form method="post" action="{{ action }}" class="card" id="postform">
+  <b>{{ title or 'Tạo bài Facebook cho sản phẩm đã chọn' }}</b>
+  <div class="row">
+    <div><label>Kiểu bài</label><select name="kind" id="pf_kind">{% for k,label in kinds %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></div>
+    <div style="flex:1"><label>Lọc sản phẩm</label><input id="pf_q" placeholder="gõ mã hoặc tên để lọc" style="width:100%"></div>
+  </div>
+  <div style="max-height:260px;overflow:auto;border:1px solid #444;border-radius:6px;margin:8px 0">
+    {% for p in products %}<label class="pfrow" data-t="{{ ((p.sku or '') ~ ' ' ~ p.name)|lower }}" style="display:flex;gap:8px;align-items:center;padding:3px 8px;color:inherit;font-size:14px;margin:0">
+      <input type="checkbox" name="pids" value="{{ p.id }}" {{ 'checked' if found and p.id in found }}> {{ p.sku or '' }} — {{ p.name }}</label>{% endfor %}
+  </div>
+  <div id="pf_promo" style="display:none" class="row">
+    <div><label>Mức ưu đãi (vd GIẢM TỚI 20%)</label><input name="discount_text" maxlength="80"></div>
+    <div><label>Ưu đãi đến hết ngày</label><input name="deadline" type="date"></div>
+  </div>
+  <div class="row">
+    <div style="flex:1"><label>Ghi chú thêm cho AI (tuỳ chọn, vd nhấn mạnh tính năng live)</label><input name="note" maxlength="500" style="width:100%"></div>
+    <div style="flex:1"><label>Liên kết “Tìm hiểu thêm” (tuỳ chọn)</label><input name="link" type="url" maxlength="300" style="width:100%"></div>
+  </div>
+  <p class="muted" id="pf_hint">Bài theo form fanpage Magic Link: tiêu đề in hoa, ý nổi bật, khối liên hệ và hashtag do hệ thống chèn. Chưa tick sản phẩm nào thì {{ 'hệ thống tự chọn từ kế hoạch' if found is not none else 'không tạo được bài' }}.</p>
+  <p><span class="muted" id="pf_count">Đã chọn 0 sản phẩm</span> <button>Sinh bài Facebook</button></p>
+</form>
+<script>
+(function(){
+  var f=document.getElementById('postform'), q=document.getElementById('pf_q'), n=document.getElementById('pf_count'),
+      k=document.getElementById('pf_kind'), promo=document.getElementById('pf_promo');
+  function count(){ n.textContent='Đã chọn '+f.querySelectorAll('input[name=pids]:checked').length+' sản phẩm'; }
+  q.addEventListener('input',function(){ var t=q.value.trim().toLowerCase();
+    f.querySelectorAll('.pfrow').forEach(function(r){ r.style.display=!t||r.dataset.t.indexOf(t)>=0?'flex':'none'; }); });
+  k.addEventListener('change',function(){ promo.style.display=k.value==='promo'?'flex':'none'; });
+  f.addEventListener('change',count); count();
+  q.addEventListener('keydown',function(e){ if(e.key==='Enter') e.preventDefault(); });
+  {% if found is none %}f.addEventListener('submit',function(e){ if(!f.querySelector('input[name=pids]:checked')){ e.preventDefault(); alert('Hãy chọn ít nhất một sản phẩm'); }});{% endif %}
+})();
+</script>

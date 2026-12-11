@@ -1,0 +1,44 @@
+# Skill Profile Magic Link. Sửa trên trang Cài đặt > Skill (có lưu phiên bản) hoặc sửa tay rồi tải lại trang.
+columns:
+  sku:
+  - sku
+  - order code
+  - ma sp
+  - ma hang
+  - ma san pham
+  - part
+  - model
+  - code
+  name:
+  - ten
+  - name
+  - san pham
+  - thiet bi
+  - hang hoa
+  qty:
+  - sl
+  - qty
+  - quantity
+  - so luong
+  - ton kho
+  - ton
+  date:
+  - ngay
+  - date
+  note:
+  - ghi chu
+  - note
+export:
+  sheet: Ton kho
+  filename: ton_kho_moi_nhat.xlsx
+  directory: ''
+weekly_email:
+  subject: Báo cáo tồn kho tuần {week} - Magic Link
+  body: 'Kính gửi các bộ phận,
+
+
+    Đính kèm là file tồn kho chốt cuối tuần {week}.
+
+
+    Hệ thống Magic Link (tự động)'
+auto_apply_folder: true

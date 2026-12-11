@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Xem trước nhập lịch sử mua · Magic Link{% endblock %}
+{% block content %}
+<p><a href="/customers/{{ c.id }}">← {{ c.name }}</a></p>
+<h1>Xem trước: {{ imp.filename }}</h1>
+<div class="card">
+  <span class="badge ok">{{ imp.n_ok }} dòng hợp lệ</span>
+  {% if imp.n_dup %}<span class="badge warn">{{ imp.n_dup }} dòng trùng (bỏ qua)</span>{% endif %}
+  {% if imp.n_bad %}<span class="badge bad">{{ imp.n_bad }} dòng lỗi / không khớp (bỏ qua)</span>{% endif %}
+  <p class="muted">Chỉ các dòng hợp lệ được ghi vào lịch sử mua của khách. Chưa có gì được lưu cho đến khi bạn bấm Xác nhận.</p>
+  {% if imp.status == 'preview' %}
+  <form method="post" action="/customers/{{ c.id }}/purchases/{{ imp.id }}/confirm" style="display:inline">
+    <button {{ 'disabled' if not imp.n_ok }}>Xác nhận nhập {{ imp.n_ok }} dòng</button></form>
+  <a class="btn sec" href="/customers/{{ c.id }}">Huỷ</a>
+  {% else %}<span class="badge">{{ 'Đã nhập' if imp.status=='applied' else 'Đã hoàn tác' }}</span>{% endif %}
+</div>
+<div class="card table-wrap"><table>
+  <tr><th>Dòng</th><th>SKU</th><th>Tên</th><th>SL</th><th>Ngày</th><th>Dự án</th><th>Kết quả</th></tr>
+  {% for r in rows %}<tr style="{{ 'opacity:.6' if r.error }}">
+    <td>{{ r.row }}</td><td>{{ r.sku }}</td><td>{{ r.name }}</td><td class="num">{{ r.qty }}</td><td>{{ r.date or '' }}</td><td>{{ r.project }}</td>
+    <td>{% if r.error %}<span class="flag">{{ r.error }}</span>{% else %}<span class="badge ok">OK</span>{% endif %}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

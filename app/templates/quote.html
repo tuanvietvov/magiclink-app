@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}{{ qt.number }} · Magic Link{% endblock %}
+{% block content %}
+<p><a href="/quotes">← Báo giá</a></p>
+<h1>{{ qt.number }}
+  <span class="badge {{ 'warn' if qt.status=='Chờ giám đốc duyệt' else ('ok' if qt.status=='Đã duyệt' else '') }}">{{ qt.status }}</span></h1>
+<p>Khách hàng: <a href="/customers/{{ c.id }}">{{ c.name }}</a> ({{ c.type }} → giá {{ price_label }}) · Dự án: {{ project.name }}</p>
+
+{% if qt.status=='Chờ giám đốc duyệt' %}
+<div class="flash err">Chiết khấu {{ qt.discount_pct|money(1) }}% vượt {{ threshold|money }}%: cần giám đốc duyệt trước khi xuất.
+  {% if can_approve %}<form method="post" action="/quotes/{{ qt.id }}/decide" style="display:inline">
+    <button name="decision" value="approve" class="ok">Duyệt</button> <button name="decision" value="reject" class="sec">Từ chối</button></form>{% endif %}</div>
+{% endif %}
+
+<p class="muted" style="margin-bottom:6px">Lưu ý: đơn giá sản phẩm lấy từ bảng giá bán lẻ đã bao gồm VAT.</p>
+<form method="post" action="/quotes/{{ qt.id }}/save">
+<div class="card table-wrap"><table>
+  <tr><th>Mã</th><th>Sản phẩm</th><th class="num">SL</th><th class="num">Đơn giá (VNĐ)</th><th class="num">Thành tiền (sau CK)</th><th>Xóa</th></tr>
+  {% for l in calc.lines %}{% set it = l.item %}<tr>
+    <td>{{ it.sku or '' }}</td><td>{{ it.name }}{% if it.price_note %}<br><span class="flag">{{ it.price_note }}</span>{% endif %}</td>
+    <td class="num"><input name="qty_{{ it.id }}" type="number" min="1" value="{{ it.qty }}" style="width:70px"></td>
+    {% if it.unit_vnd_fixed is not none %}<td class="num"><input name="vnd_{{ it.id }}" value="{{ it.unit_vnd_fixed|money }}" style="width:110px;text-align:right"></td>
+    {% else %}<td class="num">{{ l.unit_vnd|money }}</td>{% endif %}
+    <input type="hidden" name="vat_{{ it.id }}" value="{{ it.vat_pct|money(0) }}">
+    <td class="num">{{ l.after|money }}</td><td><input type="checkbox" name="del_{{ it.id }}"></td></tr>
+  {% else %}<tr><td colspan="6" class="muted">Chưa có sản phẩm. Tìm và thêm ở bên dưới.</td></tr>{% endfor %}
+</table>
+<div class="row" style="margin-top:14px">
+  <input type="hidden" name="fx" value="{{ qt.fx }}">
+  <div><label>Chiết khấu %</label><input name="discount_pct" value="{{ qt.discount_pct }}" style="width:80px"></div>
+  <button>Lưu</button>
+</div>
+<div style="text-align:right;margin-top:10px">
+  Cộng tiền hàng: {{ calc.gross|money }} · Chiết khấu: -{{ calc.discount|money }} · Sau CK: {{ calc.net|money }}<br>
+  <b style="font-size:20px">Tổng thanh toán (đã bao gồm VAT): {{ calc.total|money }} VNĐ</b></div>
+</div>
+</form>
+
+<div class="row" style="margin-bottom:18px">
+  {% if qt.status in ('Nháp','Đã duyệt') and calc.lines %}
+  <a class="btn" href="/quotes/{{ qt.id }}/export/xlsx">Xuất Excel</a><a class="btn" href="/quotes/{{ qt.id }}/export/docx">Xuất Word</a><a class="btn" href="/quotes/{{ qt.id }}/export/pdf">Xuất PDF</a>{% endif %}
+  <form method="post" action="/quotes/{{ qt.id }}/refresh-prices"><button class="sec">Cập nhật lại đơn giá theo kho</button></form>
+</div>
+
+<div class="card"><b>Tech Specs của dự án</b>
+  {% if spec_job and spec_job.status in ('queued','processing') %}<p class="muted">Đang tải &amp; đóng gói… <a href="/quotes/{{ qt.id }}">Tải lại trang</a></p>
+  {% elif spec_job and spec_job.status=='done' %}<p>Bộ gần nhất ({{ spec_job.message }}): <a class="btn" href="/quotes/{{ qt.id }}/techspecs/download">Tải .zip</a></p>
+    {% if spec_job.message != 'Đủ bộ' %}<p class="flag">Có thiết bị chưa tìm được PDF (xem THIEU.txt trong zip). Tải tay ở mục Tech Specs rồi tổng hợp lại.</p>{% endif %}
+  {% elif spec_job and spec_job.status=='error' %}<p class="flag">Lần gần nhất lỗi: {{ spec_job.message }}</p>{% endif %}
+  {% if calc.lines %}<form method="post" action="/quotes/{{ qt.id }}/techspecs"><button class="sec">Tổng hợp bộ Tech Specs dự án</button></form>{% endif %}</div>
+
+<h2>Thêm sản phẩm</h2>
+<div class="card"><b>Thêm nhanh theo danh sách (có xác nhận)</b>
+  <p class="muted">Mỗi dòng một thiết bị, có thể kèm số lượng (ví dụ <code>ATEM Mini Pro x2</code>). Chỉ dòng khớp 100% mới tự chốt; tên chưa chính xác hoặc trùng nhiều mã sẽ bắt buộc bạn chọn đúng Order Code.</p>
+  <textarea id="m_lines" rows="4" style="width:100%" placeholder="ATEM Mini&#10;DaVinci Resolve Speed Editor x2"></textarea>
+  <p><button type="button" id="m_go" class="sec">Đối chiếu</button> <span class="muted" id="m_msg"></span></p>
+  <div id="m_box" style="display:none"></div></div>
+<script>
+(function(){
+  var go=document.getElementById('m_go'), lines=document.getElementById('m_lines'), box=document.getElementById('m_box'), msg=document.getElementById('m_msg'), data=null;
+  function el(t,txt,cls){ var e=document.createElement(t); if(txt!=null) e.textContent=txt; if(cls) e.className=cls; return e; }
+  function money(p){ return p.price_usd!=null?(Number(p.price_usd).toLocaleString('vi-VN')+' ₫'):(p.price_vnd?Number(p.price_vnd).toLocaleString('vi-VN')+' ₫ (giá web)':'–'); }
+  function render(){
+    box.textContent=''; var tbl=el('table');
+    data.rows.forEach(function(r,i){
+      var tr=el('tr'); tr.appendChild(el('td',r.text+(r.qty>1?'  ×'+r.qty:''))); var td=el('td');
+      if(r.status==='none'){ td.appendChild(el('span','Không tìm thấy sản phẩm trong kho, hãy nhập lại tên/mã.','flag')); }
+      else {
+        if(r.status==='exact') td.appendChild(el('span','Khớp 100%','badge ok'));
+        else td.appendChild(el('div','Chưa chắc chắn, vui lòng chọn đúng mã:','flag'));
+        r.candidates.forEach(function(p){
+          var lab=el('label'); lab.style.display='block'; lab.style.color='inherit'; lab.style.fontSize='14px';
+          var rd=el('input'); rd.type='radio'; rd.name='pick'+i; rd.value=p.id; rd.checked=(r.status==='exact');
+          rd.addEventListener('change',function(){ r.pick=p.id; }); if(r.status==='exact') r.pick=p.id;
+          lab.appendChild(rd); lab.appendChild(document.createTextNode(' '+p.sku+' — '+p.name+' — '+money(p))); td.appendChild(lab);
+        });
+        if(r.status==='ambiguous'){ var sk=el('label'); sk.style.color='inherit'; var c=el('input'); c.type='checkbox'; c.addEventListener('change',function(){ r.skip=c.checked; if(c.checked){ r.pick=null; td.querySelectorAll('input[type=radio]').forEach(function(x){x.checked=false;}); } });
+          sk.appendChild(c); sk.appendChild(document.createTextNode(' Bỏ qua dòng này')); td.appendChild(sk); }
+      }
+      tr.appendChild(td); tbl.appendChild(tr);
+    });
+    box.appendChild(tbl);
+    var ok=el('button','Thêm vào báo giá'); ok.type='button'; ok.addEventListener('click',submit); box.appendChild(ok); box.style.display='block';
+  }
+  function submit(){
+    var items=[], blocked=false;
+    data.rows.forEach(function(r){
+      if(r.status==='none' || r.skip) return;
+      if(!r.pick){ blocked=true; return; }
+      items.push({product_id:r.pick, qty:r.qty});
+    });
+    if(blocked){ msg.textContent='Còn dòng chưa chọn mã. Hãy tích chọn đúng sản phẩm hoặc “Bỏ qua dòng này”.'; return; }
+    if(!items.length){ msg.textContent='Không có sản phẩm nào để thêm.'; return; }
+    fetch('/quotes/{{ qt.id }}/add-matched',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:items})})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(){ location.reload(); })
+      .catch(function(){ msg.textContent='Không thêm được, thử lại.'; });
+  }
+  go.addEventListener('click',function(){
+    var body=new URLSearchParams(); body.set('lines',lines.value); msg.textContent='Đang đối chiếu…';
+    fetch('/quotes/{{ qt.id }}/match',{method:'POST',credentials:'same-origin',body:body})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(d){ data=d; msg.textContent=d.rows.length?'':'Chưa nhập dòng nào.'; if(d.rows.length) render(); })
+      .catch(function(){ msg.textContent='Không đối chiếu được lúc này.'; });
+  });
+})();
+</script>
+<form method="get" class="row" id="qsearch"><div><input name="q" id="qs_input" value="{{ q }}" autocomplete="off" placeholder="Gõ mã hoặc tên sản phẩm (không cần dấu), kết quả hiện ngay" style="min-width:320px"></div><button class="sec">Tìm</button></form>
+<form method="post" action="/quotes/{{ qt.id }}/add" class="card table-wrap" id="qlive" style="margin-top:12px;display:none">
+  <div id="qs_hidden"></div><table><tbody id="qs_body"></tbody></table>
+  <p><span class="muted" id="qs_count"></span> <button>Thêm các sản phẩm đã chọn</button></p></form>
+<script>
+(function(){
+  var input=document.getElementById('qs_input'), box=document.getElementById('qlive'), body=document.getElementById('qs_body'),
+      hid=document.getElementById('qs_hidden'), cnt=document.getElementById('qs_count'),
+      picked={}, timer=null, seq=0, label={{ price_label|tojson }};
+  function vnd(v){ return Number(v).toLocaleString('vi-VN')+' ₫'; }
+  function sync(){
+    hid.textContent='';
+    Object.keys(picked).forEach(function(id){ var i=document.createElement('input'); i.type='hidden'; i.name='pids'; i.value=id; hid.appendChild(i); });
+    var n=Object.keys(picked).length; cnt.textContent=n?('Đã chọn '+n+' sản phẩm'):'';
+    box.style.display=(body.children.length||n)?'block':'none';
+  }
+  function td(text,cls){ var c=document.createElement('td'); c.textContent=text; if(cls) c.className=cls; return c; }
+  function render(items,q){
+    body.textContent='';
+    items.forEach(function(p){
+      var tr=document.createElement('tr'), c=document.createElement('td'), cb=document.createElement('input');
+      c.style.width='30px'; cb.type='checkbox'; cb.checked=!!picked[p.id]; cb.disabled=p.in_quote;
+      cb.addEventListener('change',function(){ if(cb.checked) picked[p.id]=1; else delete picked[p.id]; sync(); });
+      c.appendChild(cb); tr.appendChild(c); tr.appendChild(td(p.sku)); tr.appendChild(td(p.name+(p.in_quote?'  (đã có trong báo giá)':'')));
+      tr.appendChild(td(p.price_usd!=null?vnd(p.price_usd):(p.price_vnd?vnd(p.price_vnd)+' (giá web)':'–'),'num'));
+      body.appendChild(tr);
+    });
+    if(!items.length && q.trim().length>=2){ var tr=document.createElement('tr'), c=td('Không tìm thấy sản phẩm phù hợp.','muted'); tr.appendChild(c); body.appendChild(tr); }
+    sync();
+  }
+  function search(){
+    var q=input.value, my=++seq;
+    if(q.trim().length<2){ render([],q); return; }
+    fetch('/quotes/{{ qt.id }}/search?q='+encodeURIComponent(q),{credentials:'same-origin'})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(d){ if(my===seq) render(d.items,q); })
+      .catch(function(){ if(my===seq){ body.textContent=''; var tr=document.createElement('tr'); tr.appendChild(td('Không tìm được lúc này, hãy bấm “Tìm”.','muted')); body.appendChild(tr); box.style.display='block'; } });
+  }
+  input.addEventListener('input',function(){ clearTimeout(timer); timer=setTimeout(search,250); });
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(timer); search(); } });
+  document.getElementById('qsearch').addEventListener('submit',function(e){ e.preventDefault(); search(); });
+  if(input.value.trim().length>=2) search();
+})();
+</script>
+<noscript>{% if results %}
+<form method="post" action="/quotes/{{ qt.id }}/add" class="card table-wrap" style="margin-top:12px"><table>
+  {% for p in results %}<tr><td style="width:30px"><input type="checkbox" name="pids" value="{{ p.id }}"></td><td>{{ p.sku or '' }}</td><td>{{ p.name }}</td>
+    <td class="num">{{ p['price_' ~ price_label]|vnd }}</td></tr>{% endfor %}
+</table><p><button>Thêm các sản phẩm đã chọn</button></p></form>
+{% elif q %}<p class="muted">Không tìm thấy.</p>{% endif %}</noscript>
+{% endblock %}

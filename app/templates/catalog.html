@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Kho sản phẩm{% endblock %}
+{% block content %}
+<div class="shop">
+  <div class="shop-main">
+    <div class="shop-banner"><span>{{ title }}</span></div>
+    <div class="shop-bar">
+      <div class="muted">{{ total }} sản phẩm</div>
+      <form method="get" class="shop-filters">
+        <input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="cat" value="{{ cat }}">
+        <select name="sort" onchange="this.form.submit()">{% for k,(label,_) in sorts.items() %}<option value="{{ k }}" {{ 'selected' if k==sort }}>{{ label }}</option>{% endfor %}</select>
+        <select name="status" onchange="this.form.submit()"><option value="">Mọi trạng thái</option>{% for s in statuses %}<option {{ 'selected' if s==status }}>{{ s }}</option>{% endfor %}</select>
+        <select name="view" onchange="this.form.submit()"><option value="grid" {{ 'selected' if view=='grid' }}>Lưới ảnh</option><option value="table" {{ 'selected' if view=='table' }}>Bảng</option></select>
+      </form>
+    </div>
+    {% if view=='table' %}
+    <div class="table-wrap"><table>
+      <tr><th>Mã</th><th>Tên</th><th>Danh mục</th><th class="num">Giá web (VNĐ)</th>{% if show_dealer %}<th class="num">Đại lý (USD)</th>{% endif %}<th class="num">Bán lẻ (USD)</th><th class="num">Dự án (USD)</th><th>Trạng thái</th></tr>
+      {% for p in products %}<tr><td><a href="/catalog/{{ p.id }}">{{ p.sku or '—' }}</a></td><td>{{ p.name }}</td><td>{{ p.line or '' }}</td>
+        <td class="num">{{ p.price_web_vnd|money }}</td>{% if show_dealer %}<td class="num">{{ p.price_dealer|vnd }}</td>{% endif %}<td class="num">{{ p.price_retail|vnd }}</td><td class="num">{{ p.price_project|vnd }}</td>
+        <td><span class="badge {{ 'bad' if p.prod_status=='Ngừng sản xuất' else ('warn' if p.prod_status=='Mới' else 'ok') }}">{{ p.prod_status }}</span></td></tr>
+      {% else %}<tr><td colspan="8" class="muted">Không có sản phẩm.</td></tr>{% endfor %}
+    </table></div>
+    {% else %}
+    <div class="shop-grid">
+      {% for p in products %}
+      <a class="pcard" href="/catalog/{{ p.id }}" title="{{ p.name }}">
+        <div class="pimg">{% if p.image %}<img src="/media/{{ p.image }}" alt="{{ p.name }}" loading="lazy">{% else %}<span>Chưa có ảnh</span>{% endif %}
+          {% if p.prod_status=='Mới' %}<em class="ptag">Mới</em>{% elif p.prod_status=='Ngừng sản xuất' %}<em class="ptag off">Ngừng SX</em>{% endif %}</div>
+        <div class="pname">{{ p.name }}</div>
+        <div class="pprice">{% if p.price_web_vnd %}{{ p.price_web_vnd|money }} đ{% else %}Liên hệ{% endif %}</div>
+      </a>
+      {% else %}<p class="muted">Không có sản phẩm. {% if user.role in ('admin','director') %}Nạp bảng giá ở mục Nạp dữ liệu hoặc đồng bộ từ magiclink.vn ở mục Cài đặt.{% endif %}</p>{% endfor %}
+    </div>
+    {% if pages > 1 %}
+    <ul class="pager">
+      {% if page > 1 %}<li><a href="/catalog?{{ qs(page=page-1) }}">‹</a></li>{% endif %}
+      {% for n in range(1, pages+1) %}{% if n==1 or n==pages or (n-page)|abs <= 2 %}<li class="{{ 'on' if n==page }}"><a href="/catalog?{{ qs(page=n) }}">{{ n }}</a></li>{% elif (n-page)|abs == 3 %}<li class="gap">…</li>{% endif %}{% endfor %}
+      {% if page < pages %}<li><a href="/catalog?{{ qs(page=page+1) }}">›</a></li>{% endif %}
+    </ul>
+    {% endif %}
+    {% endif %}
+  </div>
+  {% include "_shop_side.html" %}
+</div>
+{% endblock %}

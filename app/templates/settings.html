@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Cài đặt · Magic Link{% endblock %}
+{% block content %}
+<h1>Cài đặt</h1>
+<div class="cols">
+<div>
+<div class="card"><b>Tỷ giá USD/VNĐ</b>: {{ fx|money }} <span class="muted">({{ fx_note }})</span>
+  <form method="post" action="/settings/fx" class="row" style="margin-top:10px">
+    <button name="action" value="refresh" class="sec">Lấy từ Internet</button>
+    <div><input name="rate" placeholder="nhập tay, vd 25800"></div><button name="action" value="manual">Lưu nhập tay</button></form></div>
+<div class="card"><b>Danh mục sản phẩm từ magiclink.vn</b>
+  <p class="muted">{{ sync_status }}</p>
+  <form method="post" action="/settings/magiclink-sync"><button>Đồng bộ lại từ magiclink.vn</button></form></div>
+<div class="card"><b>Mô hình AI (Ollama)</b>
+  <p>{% if ollama_ok %}<span class="badge ok">Kết nối được</span>{% else %}<span class="badge bad">Không kết nối được {{ ai.ollama_url }}</span>{% endif %}</p>
+  <p>Chat: <code>{{ ai.chat_model }}</code> {{ '✓' if ai.chat_model in models else '— chưa tải (ollama pull ' ~ ai.chat_model ~ ')' }}<br>
+     Embedding: <code>{{ ai.embed_model }}</code> ({{ embed_url }}) {{ '✓' if (ai.embed_model in embed_models or ai.embed_model ~ ':latest' in embed_models) else '— chưa tải hoặc Ollama embedding chưa chạy' }}</p>
+  <p class="muted">Đổi mô hình trong config.toml rồi khởi động lại.</p>
+  <form method="post" action="/settings/embeddings"><button class="sec">Tính embedding cho {{ n_noemb }} sản phẩm còn thiếu</button></form></div>
+<div class="card"><b>Giám sát &amp; vận hành</b><p><a href="/audit">Nhật ký hệ thống</a> · <a href="/snapshots">Snapshot &amp; Rollback</a> · <a href="/backup">Sao lưu &amp; lịch tự động</a> · <a href="/skills">Skill (YAML)</a></p></div>
+<div class="card"><b>Quy tắc (sửa trong config.toml)</b><br>VAT mặc định: {{ vat }}% · Chiết khấu cần giám đốc duyệt: &gt; {{ thr }}%</div>
+</div>
+<div>
+<form method="post" action="/settings/gmail" class="card"><b>Gmail (IMAP + App Password)</b>
+  <label style="color:inherit;font-size:15px"><input type="checkbox" name="enabled" {{ 'checked' if g.enabled }}> Bật đọc Gmail</label>
+  <label>Địa chỉ Gmail</label><input name="gmail_user" value="{{ g.user }}" style="width:100%">
+  <label>App Password {{ '(đã lưu, để trống nếu giữ nguyên)' if g.password }}</label><input name="gmail_pass" type="password" style="width:100%">
+  <label>Người gửi cho phép (cách nhau bằng dấu phẩy)</label><input name="senders" value="{{ g.senders|join(', ') }}" style="width:100%">
+  <p><button>Lưu</button></p></form>
+<form method="post" action="/admin/mail" class="card"><b>Email gửi đi (SMTP) &amp; báo cáo tồn kho</b>
+  <p class="muted">Dùng cho email báo cáo tồn kho 08:00 Thứ Hai và nhắc lịch bảo hành. Chưa cấu hình thì thư được lưu thành file .eml trong data/outbox/mail.</p>
+  <div class="row"><div><label>Máy chủ SMTP</label><input name="host" value="{{ mail.host }}"></div><div><label>Cổng</label><input name="port" value="{{ mail.port }}" style="width:70px"></div>
+    <div><label>Mã hóa</label><select name="tls">{% for t in ('starttls','ssl','none') %}<option {{ 'selected' if mail.tls==t }}>{{ t }}</option>{% endfor %}</select></div></div>
+  <label>Tài khoản SMTP</label><input name="smtp_user" value="{{ mail.user }}" style="width:100%">
+  <label>Mật khẩu SMTP {{ '(đã lưu, để trống nếu giữ nguyên)' if mail.password }}</label><input name="smtp_pass" type="password" style="width:100%">
+  <label>Địa chỉ người gửi</label><input name="sender" value="{{ mail.sender }}" style="width:100%">
+  <label>Người nhận báo cáo tồn kho (cách nhau bằng dấu phẩy)</label><input name="stock_recipients" value="{{ mail.stock_to|join(', ') }}" style="width:100%">
+  <label>Thư mục xuất file tồn kho (để trống = data/outbox)</label><input name="export_dir" value="{{ export_dir }}" style="width:100%">
+  <p><button>Lưu</button></p></form>
+<form method="post" action="/admin/mail/test-weekly" class="card"><button class="sec">Gửi thử báo cáo tồn kho ngay</button></form>
+</div></div>
+<h2>Người dùng</h2>
+<div class="card table-wrap"><table>
+  <tr><th>Tên đăng nhập</th><th>Họ tên / chức vụ</th><th>Liên hệ</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr>
+  {% for u in users %}<tr style="{{ 'opacity:.55' if not u.is_active }}">
+    <td>{{ u.username }}</td>
+    <td>{{ u.full_name or '' }}{% if u.position %}<br><span class="muted">{{ u.position }}</span>{% endif %}</td>
+    <td class="muted">{{ u.phone or '' }}{% if u.phone and u.email %}<br>{% endif %}{{ u.email or '' }}</td>
+    <td>{{ roles[u.role] }}
+      <form method="post" action="/admin/users/{{ u.id }}/roles" style="margin-top:4px"><span class="muted">Vai trò phụ:</span>
+        {% for k,v in roles.items() if k != u.role %}<label style="display:inline;color:inherit;font-size:13px"><input type="checkbox" name="roles" value="{{ k }}" {{ 'checked' if k in extra_roles[u.id] }}> {{ v }}</label> {% endfor %}
+        <button class="sec">Lưu</button></form></td>
+    <td>{% if u.is_active %}<span class="badge ok">Hoạt động</span>{% else %}<span class="badge bad">Đã vô hiệu hóa</span>{% endif %}
+        {% if u.must_change %}<span class="badge warn">Chờ đổi mật khẩu</span>{% endif %}</td>
+    <td style="white-space:nowrap">{% if u.id != user.id %}
+      <form method="post" action="/settings/users/{{ u.id }}/reset" style="display:inline" onsubmit="return confirm('Đặt lại mật khẩu cho {{ u.username }}? Mật khẩu cũ sẽ mất hiệu lực.')"><button class="sec">Reset mật khẩu</button></form>
+      <form method="post" action="/settings/users/{{ u.id }}/active" style="display:inline" onsubmit="return confirm('{{ 'Vô hiệu hóa' if u.is_active else 'Kích hoạt lại' }} tài khoản {{ u.username }}?')">
+        <input type="hidden" name="active" value="{{ 0 if u.is_active else 1 }}"><button class="{{ 'sec' if not u.is_active else '' }}">{{ 'Vô hiệu hóa' if u.is_active else 'Kích hoạt lại' }}</button></form>
+    {% else %}<span class="muted">(bạn)</span>{% endif %}</td></tr>{% endfor %}
+</table>
+<form method="post" action="/settings/users" class="row" style="margin-top:12px">
+  <div><label>Tên đăng nhập</label><input name="username" required></div><div><label>Họ tên</label><input name="full_name"></div>
+  <div><label>Mật khẩu</label><input name="password" type="password" required minlength="6"></div>
+  <div><label>Vai trò</label><select name="role">{% for k,v in roles.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+  <button>Thêm</button></form></div>
+{% endblock %}
